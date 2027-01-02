@@ -49,7 +49,7 @@ A setting that cannot work stops the start with one sentence in `docker compose 
 
 ## Updating
 
-`docker compose pull && docker compose up -d`. What happens then:
+Download the new `compose.yml`, then `docker compose pull && docker compose up -d` ([README](../README.md#update)). With the old `compose.yml` the app still updates, but settings added since then do not reach it. What happens then:
 
 1. Before migrations change the database the app copies it into `/backups`; when that copy fails it does not start and changes nothing. `docker compose logs app` names the copy and the migrations.
 2. The app brings the database up to date before it starts to listen. A migration that fails leaves the database as it was before that migration, and the app does not start.

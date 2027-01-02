@@ -216,8 +216,11 @@ To remove the app: `docker compose down` in its folder. With `-v` it also delete
 2. In the folder of the app:
 
    ```bash
+   curl -fsSLO https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml
    docker compose pull && docker compose up -d
    ```
+
+   The first line brings the Compose file of the new version, which may have new settings. Yours stay in `.env`. If you changed `compose.yml` itself, move your changes over.
 
 3. Check it: `docker compose exec app openfiorino version`. The app copies the database before it changes it, so the first start may take a little longer.
 

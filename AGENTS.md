@@ -28,7 +28,7 @@ Then the person opens <http://localhost:4400> and creates the first account.
 - Let the person type their own password in the browser. Do not create the account for them and do not ask for the password.
 - Never open the port to the internet. For access from outside use a VPN or a proxy with HTTPS ([SECURITY.md](SECURITY.md#what-depends-on-you)).
 - Never run `docker compose down -v`, `docker volume rm` or `openfiorino restore` unless the person asked for it and knows it deletes data.
-- The app copies its database every day and before an update into the volume `backups` (`openfiorino backups` lists them). Keep a copy on another disk too: `docker compose exec -T app openfiorino backup > openfiorino.dump`. Update: read the lines **To do:** in [CHANGELOG.md](CHANGELOG.md), then `docker compose pull && docker compose up -d`. Going back: [docs/image.md](docs/image.md#going-back).
+- The app copies its database every day and before an update into the volume `backups` (`openfiorino backups` lists them). Keep a copy on another disk too: `docker compose exec -T app openfiorino backup > openfiorino.dump`. Update: read the lines **To do:** in [CHANGELOG.md](CHANGELOG.md), download the new `compose.yml`, then `docker compose pull && docker compose up -d`. Going back: [docs/image.md](docs/image.md#going-back).
 - Problems: `docker compose ps`, then `docker compose logs app --tail 50`.
 - Optional features (mailbox, connections with banks, bond tables, WIBOR, the register of property prices) are off. Each is one setting in [.env.example](.env.example); say what leaves the server before you turn one on ([SECURITY.md](SECURITY.md#what-leaves-the-server)).
 
