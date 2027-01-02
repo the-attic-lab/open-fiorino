@@ -94,7 +94,12 @@ test('the card opens Investments by a tap anywhere and by the keyboard @phone', 
 
 test('a fresh import without quotes shows no invented zero and says while prices load', async ({ page }) => {
   await investor(page, 'BRAK.PL');
-  await page.goto('/dashboard');
+  // Prices of other tests may be syncing on the shared server, and the page keeps the first answer.
+  await expect(async () => {
+    const answer = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/dashboard');
+    await page.goto('/dashboard');
+    expect((await (await answer).json()).investments.syncing).toBe(false);
+  }).toPass();
   const card = page.getByTestId('portfolio');
   await expect(card.getByTestId('value')).not.toHaveText(/^0\szł$/);
   await expect(card.locator('ui-stat')).toHaveCount(0);

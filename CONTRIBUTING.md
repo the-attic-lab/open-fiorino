@@ -189,6 +189,8 @@ and gives `GET /api/investments/operations?type=buy,sell&from=2024-01-01&q=cdr&s
   - Polling a folder for a file still being written: count only finished files.
   - Focus moved a moment after a redraw: the next key lands on the page. Move it in `afterNextRender`.
   - Reading a state right after a log line written halfway through the work: poll the state itself.
+  - A port the system chose, closed and handed over: an outgoing connection takes it first. `freePort()` gives each worker its own ports after `E2E_PORT`, below the range of outgoing connections.
+  - Opening a page while the shared server still syncs prices for another test: the page keeps that first answer. Open it again until the answer says the sync is over.
 - `ownServer` gives each worker its own database, so a test may run in several workers at once.
 - `e2e/upgrade.spec.ts` checks that a database of every earlier version, and an empty one, goes through all migrations.
 - Household data (envelopes, categories, rules) is limited by `household_id`. Account data takes its ids from `Access`. Never write an ownership condition of your own. A new route gets a test in `e2e/security.spec.ts` and `e2e/household.spec.ts`.
