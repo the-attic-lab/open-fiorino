@@ -20,10 +20,6 @@
     }
   </app-header>
 
-  @if (message()) {
-    <ui-notice kind="success">{{ message() }}</ui-notice>
-  }
-
   @if (list.totals.value(); as s) {
     @if (!list.blank()) {
       <ui-card [tint]="true">

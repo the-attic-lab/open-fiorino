@@ -4,7 +4,7 @@ import { Failure } from '../../core/failure';
 import { Auth } from '../../core/auth';
 import { get } from '../../core/api';
 import { BILL_VIEWS } from '../../shell/nav';
-import { Button, Card, Empty, Notice, Skeleton } from '../../ui';
+import { Button, Card, Empty, Skeleton } from '../../ui';
 import { BillDialog } from './bill-dialog';
 import { BillForm } from './bill-form';
 import { BillsStore } from './store';
@@ -12,7 +12,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Header } from '../../shell/header';
 import { HeaderAction } from '../../shell/header-action';
 
-/** Frame of the bills: title, tabs, the message after a change and the windows any screen may open. */
+/** Frame of the bills: title, tabs, the toast after a change and the windows any screen may open. */
 @Component({
   selector: 'app-bills-section',
   imports: [
@@ -25,7 +25,6 @@ import { HeaderAction } from '../../shell/header-action';
     Button,
     Card,
     Empty,
-    Notice,
     RouterLink,
     RouterOutlet,
     Skeleton,
@@ -46,9 +45,6 @@ import { HeaderAction } from '../../shell/header-action';
         }
       </app-header>
 
-      @if (store.message()) {
-        <ui-notice kind="success">{{ store.message() }}</ui-notice>
-      }
       @if (store.overview.error()) {
         <app-failure [of]="store.overview" />
       }

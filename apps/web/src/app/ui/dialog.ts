@@ -120,7 +120,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
         width: 100%;
         max-width: 100%;
         height: fit-content;
-        max-height: calc(100dvh - 48px);
+        max-height: calc(100dvh - max(48px, var(--toast-space, 0px) + 8px));
         margin: auto 0 0;
         border-radius: var(--radius) var(--radius) 0 0;
       }

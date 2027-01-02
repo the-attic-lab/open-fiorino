@@ -2,9 +2,10 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import { get, latest } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { urlState } from '../../core/url-state';
+import { Toast } from '../../ui';
 import type { BillView, Overview } from './model';
 
-/** What the screens of the section share: the overview, the message after a change and the open windows. */
+/** What the screens of the section share: the overview, the toast after a change and the open windows. */
 @Injectable()
 export class BillsStore {
   /** A payment opened by its address, as from the calendar or the dashboard. */
@@ -25,7 +26,7 @@ export class BillsStore {
     const d = this.data();
     return !!d && !d.bills.length && !d.proposals.length && !d.events.length;
   });
-  readonly message = signal('');
+  private readonly toast = inject(Toast);
   readonly adding = signal(false);
   /** The payment the form changes; null for a new one. */
   readonly editing = signal<number | null>(null);
@@ -42,7 +43,7 @@ export class BillsStore {
     this.details.set(true);
   }
   refresh(message: string) {
-    this.message.set(message);
+    if (message) this.toast.success(message);
     this.overview.reload();
   }
 }

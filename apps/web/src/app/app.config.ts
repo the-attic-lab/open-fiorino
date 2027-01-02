@@ -18,6 +18,8 @@ import { settledInterceptor } from './core/settled';
 import { provideScroll } from './core/scroll';
 import { AppTitle } from './core/title';
 import { amountsInterceptor } from './core/amounts';
+import { OverlayContainer } from '@angular/cdk/overlay';
+import { Overlays } from './ui/overlays';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -44,5 +46,6 @@ export const appConfig: ApplicationConfig = {
     ),
     { provide: LOCALE_ID, useFactory: spoken },
     { provide: TitleStrategy, useClass: AppTitle },
+    { provide: OverlayContainer, useExisting: Overlays },
   ],
 };

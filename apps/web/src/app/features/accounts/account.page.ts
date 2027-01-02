@@ -15,12 +15,12 @@ import {
   inMonthNamed,
   money,
   MoneyPipe,
-  Notice,
   Pill,
   Skeleton,
   Stat,
   Stats,
   TimeChart,
+  Toast,
 } from '../../ui';
 import { RemoveDialog, type Thing } from '../removal/removal';
 import { TransactionList } from '../transactions/transaction-list';
@@ -42,7 +42,6 @@ type OneAccount = BankAccount & { chart: { dates: string[]; values: number[] } |
     HeaderAction,
     MoneyPipe,
     NameDialog,
-    Notice,
     Pill,
     RemoveDialog,
     Skeleton,
@@ -84,9 +83,6 @@ type OneAccount = BankAccount & { chart: { dates: string[]; values: number[] } |
         ></button>
       }
     </app-header>
-    @if (message()) {
-      <ui-notice kind="success">{{ message() }}</ui-notice>
-    }
     @if (data.error()) {
       <app-failure [of]="data" />
     }
@@ -185,7 +181,7 @@ export class AccountPage {
   readonly id = input.required<string>();
   protected readonly router = inject(Router);
   protected readonly tr = tr;
-  protected readonly message = signal('');
+  private readonly toast = inject(Toast);
   protected readonly naming = signal(false);
   protected readonly balancing = signal(false);
   protected readonly removing = signal(false);
@@ -225,13 +221,13 @@ export class AccountPage {
   }
 
   protected saved(message: string) {
-    this.message.set(message);
+    if (message) this.toast.success(message);
     this.data.reload();
     this.accounts.reload();
   }
 
   protected changed(message: string) {
-    this.message.set(message);
+    if (message) this.toast.success(message);
     this.data.reload();
     this.personal.reload();
   }

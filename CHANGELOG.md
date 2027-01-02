@@ -7,6 +7,7 @@ What changes for people who use OpenFiorino, the newest first. Versions follow [
 ### Home and safety
 
 - **Messages on a page are easier to tell apart:** information, success, warning and error each have a clearer colour, a thin border and their own icon, so a warning no longer looks like a tip.
+- **"Saved" shows where you look:** after saving in transactions, accounts, deposits, payments and piggy banks a short message appears at the top right, also over an open panel, and leaves by itself. "Undo" after removing an account is in it too; errors stay until you close them.
 ### Import
 
 - **The list of mails keeps its search and order** after a reload or in a copied link, as it already kept the status filter.

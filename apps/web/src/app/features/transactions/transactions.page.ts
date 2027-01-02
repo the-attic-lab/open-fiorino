@@ -17,6 +17,7 @@ import {
   Notice,
   Stat,
   Stats,
+  Toast,
 } from '../../ui';
 import { AddTransactionDialog } from './add-transaction-dialog';
 import { AssignPanel } from './assign-panel';
@@ -61,7 +62,7 @@ export class TransactionsPage {
   protected readonly canImport = inject(Auth).canImport;
   /** Without a budget the screen shows no categories, nor asks for any. */
   protected readonly budgeting = inject(Features).budgeting;
-  protected readonly message = signal('');
+  private readonly toast = inject(Toast);
   protected readonly adding = signal(false);
   /** Raised for the "Przypisz" panel when transactions changed outside it. */
   protected readonly version = signal(0);
@@ -97,7 +98,7 @@ export class TransactionsPage {
   }
 
   private changed(message: string) {
-    this.message.set(message);
+    if (message) this.toast.success(message);
     this.accounts.reload();
     this.personal.reload();
   }

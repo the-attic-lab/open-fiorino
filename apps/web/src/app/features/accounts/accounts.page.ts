@@ -15,7 +15,6 @@ import {
   Empty,
   inMonthNamed,
   MoneyPipe,
-  Notice,
   Pill,
   Skeleton,
   Sort,
@@ -23,6 +22,7 @@ import {
   Stat,
   Stats,
   Table,
+  Toast,
 } from '../../ui';
 import { SignsCard } from '../badges/sign';
 import { RemovedNotice } from '../removal/removal';
@@ -44,7 +44,6 @@ import { detail, summary } from './model';
     Header,
     HeaderAction,
     MoneyPipe,
-    Notice,
     Pill,
     RemovedNotice,
     RouterLink,
@@ -79,9 +78,6 @@ import { detail, summary } from './model';
       }
     </app-header>
     <app-removed-notice kind="bank" (restored)="list.reload()" />
-    @if (message()) {
-      <ui-notice kind="success">{{ message() }}</ui-notice>
-    }
     @if (list.error()) {
       <app-failure [of]="list" />
     }
@@ -234,7 +230,7 @@ export class AccountsPage {
   protected readonly canImport = inject(Auth).canImport;
   /** Without a budget all transactions are not in the menu, so they open from here. */
   protected readonly budgeting = inject(Features).budgeting;
-  protected readonly message = signal('');
+  private readonly toast = inject(Toast);
   protected readonly list = get<BankAccount[]>(() => ({ url: 'bank/accounts' }));
   protected readonly accounts = latest(this.list);
   protected readonly sort = new Sort();
@@ -256,7 +252,7 @@ export class AccountsPage {
   }
 
   protected saved() {
-    this.message.set(tr('transactions.balanceSaved'));
+    this.toast.success(tr('transactions.balanceSaved'));
     this.list.reload();
   }
 }

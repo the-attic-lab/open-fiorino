@@ -2,18 +2,21 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
   inject,
   Injectable,
   input,
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Api, errorText, get } from '../../core/api';
 import { tr } from '../../core/i18n';
 import { Submit } from '../../core/submit';
-import { Actions, Button, Dialog, Form, Notice } from '../../ui';
+import { Actions, Button, Dialog, Form, Toast } from '../../ui';
 import { type Counts, type RemovableKind, removalTexts } from './model';
 
 export interface Thing {
@@ -94,45 +97,41 @@ export class RemoveDialog {
   }
 }
 
-/** Says what was removed from this list and brings it back. */
+/** Says in a toast what was removed from this list and brings it back; the offer ends when the list is left. */
 @Component({
   selector: 'app-removed-notice',
-  host: { style: 'display: contents' },
-  imports: [TranslocoPipe, Notice],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (shown(); as t) {
-      <ui-notice kind="success" [action]="'common.undo' | transloco" [busy]="busy()" (act)="restore(t)">
-        {{ 'removal.removed' | transloco: { name: t.name } }}
-      </ui-notice>
-    }
-    @if (error()) {
-      <ui-notice kind="error">{{ error() }}</ui-notice>
-    }
-  `,
+  template: '',
 })
 export class RemovedNotice {
   private readonly api = inject(Api);
+  private readonly toast = inject(Toast);
   private readonly last = inject(LastRemoved);
   readonly kind = input.required<RemovableKind>();
   readonly restored = output();
-  protected readonly shown = computed(() => {
-    const t = this.last.thing();
-    return t?.kind === this.kind() ? t : null;
-  });
-  protected readonly busy = signal(false);
-  protected readonly error = signal('');
 
-  protected async restore(t: Thing) {
-    this.busy.set(true);
-    this.error.set('');
+  constructor() {
+    let open: ReturnType<Toast['show']> | undefined;
+    effect(() => {
+      const t = this.last.thing();
+      if (t?.kind !== this.kind()) return;
+      untracked(() => {
+        this.last.thing.set(null);
+        open = this.toast.show('success', tr('removal.removed', { name: t.name }), {
+          label: tr('common.undo'),
+          onAction: () => void this.restore(t),
+        });
+      });
+    });
+    inject(DestroyRef).onDestroy(() => open?.dismiss());
+  }
+
+  private async restore(t: Thing) {
     try {
       await this.api.post(`${URLS[t.kind]}/${t.id}/restore`);
-      this.last.thing.set(null);
       this.restored.emit();
     } catch (e) {
-      this.error.set(errorText(e));
+      this.toast.error(errorText(e));
     }
-    this.busy.set(false);
   }
 }

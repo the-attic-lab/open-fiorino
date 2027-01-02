@@ -28,6 +28,7 @@ import {
   Stat,
   Stats,
   UiInput,
+  Toast,
   UiNumber,
 } from '../../ui';
 import {
@@ -96,9 +97,6 @@ import {
         ></button>
       }
     </app-header>
-    @if (message()) {
-      <ui-notice kind="success">{{ message() }}</ui-notice>
-    }
     @if (data.error()) {
       <app-failure [of]="data" />
     }
@@ -342,7 +340,7 @@ export class DepositPage {
   readonly id = input.required<string>();
   protected readonly data = get<Deposit>(() => ({ url: `deposits/${this.id()}` }));
   protected readonly d = latest(this.data);
-  protected readonly message = signal('');
+  private readonly toast = inject(Toast);
   protected readonly removing = signal(false);
   protected readonly ending = signal(false);
   protected readonly removal = new Submit();
@@ -448,14 +446,14 @@ export class DepositPage {
     });
     if (!ok) return;
     this.ending.set(false);
-    this.message.set(tr('deposits.ended'));
+    this.toast.success(tr('deposits.ended'));
     if (next !== null) await this.router.navigate(['/accounts/deposits', next]);
     else this.data.reload();
   }
 
   protected async reopen(d: Deposit) {
     if (!(await this.undo.run(() => this.api.delete(`deposits/${d.id}/end`)))) return;
-    this.message.set(tr('deposits.reopened'));
+    this.toast.success(tr('deposits.reopened'));
     this.data.reload();
   }
 

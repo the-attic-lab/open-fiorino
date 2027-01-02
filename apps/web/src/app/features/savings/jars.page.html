@@ -17,9 +17,6 @@
   @if (act.message()) {
     <ui-notice kind="error">{{ act.message() }}</ui-notice>
   }
-  @if (message()) {
-    <ui-notice kind="success">{{ message() }}</ui-notice>
-  }
   @if (overview.value(); as o) {
     @if (!o.methods.jars && o.methods.budget !== 'envelopes') {
       <ui-notice kind="info">

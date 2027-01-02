@@ -22,6 +22,7 @@ import {
   Jar as JarPicture,
   money,
   ShareButton,
+  Toast,
 } from '../../ui';
 import { today } from '../../core/today';
 import { JarDeposit } from './jar-deposit';
@@ -73,7 +74,7 @@ export class JarsPage {
   protected readonly overview = get<Overview>(() => ({ url: 'savings', query: { day: this.day } }));
 
   protected readonly act = new Submit();
-  protected readonly message = signal('');
+  private readonly toast = inject(Toast);
   protected readonly editing = signal(false);
   protected readonly depositing = signal(false);
   protected readonly target = signal<Jar | null>(null);
@@ -97,13 +98,13 @@ export class JarsPage {
     this.depositing.set(true);
   }
   protected refresh(m: string) {
-    this.message.set(m);
+    if (m) this.toast.success(m);
     this.list.reload();
   }
 
   protected async enable() {
     if (!(await this.act.run(() => this.api.put('savings', { jars: true })))) return;
-    this.message.set(tr('savings.jarsAddonOn'));
+    this.toast.success(tr('savings.jarsAddonOn'));
     this.overview.reload();
     void this.features.load();
   }

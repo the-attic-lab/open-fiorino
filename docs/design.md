@@ -161,6 +161,15 @@ A screen whose main point is one amount opens with `ui-big-number` (`ui/big-numb
 - Their colours are the tokens `--message-<kind>`, `--message-<kind>-line` and `--message-<kind>-icon`, meant for toasts too. Text stays `--text`; text, links and the button keep 4.5:1 and icons 3:1 on a card and on the page (`e2e/notice-look.spec.ts`). No screen sets colours of a message of its own (`npm run lint`).
 - Screens hold with text twice as large. A button with a long name gets `class="wraps"`.
 
+## Toast or `ui-notice`
+
+- A toast answers an action the person just did: "Saldo zapisane.", a failed restore, "Usunięte" with "Cofnij". It opens only through `Toast` of `ui` (`toast.show(kind, text, { label, onAction })`, or `success()` and `error()`).
+- `ui-notice` stays on the page for what lasts: a state of the screen, a feature that is off, a warning about data. A problem of a field stays at the field, and a result to read or copy (a token, codes, a summary of an import) stays on the page.
+- A toast stands at the top right under the band, across the top on a phone. A new one replaces the last. Success and information leave after 5 s; an error or one with an action stays until closed.
+- It has the colours and icons of `ui-notice`. It is `MatSnackBar` of Angular Material, which takes our tokens through its CSS variables in `styles.css`; there is no Material theme and no Sass.
+- What floats goes into the open `dialog` (`ui/overlays.ts`), as a modal dialog covers and silences the rest; it goes back to the page, still open, when the dialog closes. The air around a toast lets clicks through, and a sheet of a phone keeps its header below it.
+- The toast itself is the live region: polite, an error at once. With less motion it comes without a move.
+
 ## Words around a title and a field
 
 - A title has no sentence under it. "Stan na …" shows only when the data are older than today (`asOf` of `app-header`).
