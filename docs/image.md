@@ -21,7 +21,7 @@ docker compose exec app openfiorino version
 
 `compose.yml` of a release takes `latest`, or the version written in `.env` as `OPENFIORINO_VERSION`.
 
-To move the image to a machine without internet: `docker save ghcr.io/the-attic-lab/openfiorino:0.2.0 | ssh nas docker load`.
+To move the image to a machine without internet: `docker save ghcr.io/the-attic-lab/openfiorino:0.2.0 | ssh server docker load`.
 
 ## Settings
 

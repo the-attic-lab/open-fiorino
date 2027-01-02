@@ -7,7 +7,7 @@ OpenFiorino reads one folder of your mailbox over IMAP, read-only, and imports a
 | Server setting | Meaning |
 |---|---|
 | `OPENFIORINO_SECRET_KEY` or `OPENFIORINO_SECRET_KEY_FILE` | a key of at least 32 characters that encrypts passwords; without it the mailbox and the vault are off |
-| `MAIL_ALLOW_INTERNAL` | mail servers inside the server's network, such as `nas.local:993,10.0.0.5`; otherwise they are refused |
+| `MAIL_ALLOW_INTERNAL` | mail servers inside the server's network, such as `mail.home.arpa:993,10.0.0.5`; otherwise they are refused |
 | `MAIL_CHECK_MINUTES` | how often mailboxes are checked (30 by default, `0` turns it off; "Check now" always works) |
 
 A changed key makes saved passwords unreadable: type them again.
