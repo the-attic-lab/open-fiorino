@@ -1,20 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Api, getPage, latest } from '../../core/api';
+import { Api } from '../../core/api';
 import { Failure } from '../../core/failure';
 import { Submit } from '../../core/submit';
-import { urlState } from '../../core/url-state';
 import {
-  Sort,
   Actions,
   Button,
   Card,
@@ -33,21 +22,10 @@ import {
   Table,
   UiInput,
 } from '../../ui';
+import { type Message, messagesSource, type Status } from './mail-messages.source';
 import type { Mailbox } from './mail-box';
-import { debounce } from '../../core/debounce';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { tr } from '../../core/i18n';
-
-type Status = 'imported' | 'duplicate' | 'password' | 'unrecognized' | 'skipped' | 'rejected' | 'failed';
-interface Message {
-  id: number;
-  sender: string;
-  subject: string;
-  sentAt: string | null;
-  status: Status;
-  reason: string;
-  attachments: { name: string; kind: string }[];
-}
 
 const STATUSES: Record<Status, { label: string; kind: 'neutral' | 'ok' | 'warn' | 'err' }> = {
   imported: { label: tr('import.statusImported'), kind: 'ok' },
@@ -93,16 +71,20 @@ const STATUSES: Record<Status, { label: string; kind: 'neutral' | 'ok' | 'warn' 
       @if (mailbox().lastError; as e) {
         <ui-notice kind="warning">{{ 'import.lastCheckFailed' | transloco: { e: e } }}</ui-notice>
       }
-      @if (!blank()) {
+      @if (!source.blank()) {
         <ui-filter-bar
           [label]="'import.searchMail' | transloco"
-          [(text)]="text"
+          [(text)]="source.text"
           [(open)]="advanced"
-          [active]="filters().status ? 1 : 0"
-          (cleared)="setStatus('')"
+          [active]="source.active()"
+          (cleared)="source.clear()"
         >
           <ui-field [label]="'import.status' | transloco">
-            <select uiInput [ngModel]="filters().status" (ngModelChange)="setStatus($event)">
+            <select
+              uiInput
+              [ngModel]="source.filters().status"
+              (ngModelChange)="source.set({ status: $event })"
+            >
               <option value="">{{ 'common.all' | transloco }}</option>
               @for (s of statuses; track s[0]) {
                 <option [value]="s[0]">{{ s[1].label }}</option>
@@ -111,23 +93,25 @@ const STATUSES: Record<Status, { label: string; kind: 'neutral' | 'ok' | 'warn' 
           </ui-field>
         </ui-filter-bar>
       }
-      @if (messages.error()) {
-        <app-failure small [of]="messages" />
+      @if (source.error()) {
+        <app-failure small [of]="source" />
       }
-      @if (rows(); as r) {
-        @if (r.total) {
+      @if (source.total() !== undefined) {
+        @if (source.total(); as total) {
           <ui-table class="compact">
             <table>
               <thead>
                 <tr>
-                  <th scope="col" [uiSort]="sort" key="sender">{{ 'import.mail' | transloco }}</th>
-                  <th scope="col" [uiSort]="sort" key="received" down>{{ 'import.sentAt' | transloco }}</th>
+                  <th scope="col" [uiSort]="source.sort" key="sender">{{ 'import.mail' | transloco }}</th>
+                  <th scope="col" [uiSort]="source.sort" key="received" down>
+                    {{ 'import.sentAt' | transloco }}
+                  </th>
                   <th scope="col">{{ 'import.attachments' | transloco }}</th>
-                  <th scope="col" [uiSort]="sort" key="status">{{ 'import.status' | transloco }}</th>
+                  <th scope="col" [uiSort]="source.sort" key="status">{{ 'import.status' | transloco }}</th>
                 </tr>
               </thead>
               <tbody>
-                @for (m of r.items; track m.id) {
+                @for (m of source.rows(); track m.id) {
                   <tr>
                     <th scope="row" class="lead">
                       {{ m.sender }}
@@ -149,8 +133,8 @@ const STATUSES: Record<Status, { label: string; kind: 'neutral' | 'ok' | 'warn' 
               </tbody>
             </table>
           </ui-table>
-          <ui-pagination [(page)]="page" [total]="r.total" [pageSize]="size" />
-        } @else if (blank()) {
+          <ui-pagination [(page)]="source.page" [total]="total" [pageSize]="source.pageSize" />
+        } @else if (source.blank()) {
           <ui-empty
             small
             scene="emptyMailbox"
@@ -159,12 +143,12 @@ const STATUSES: Record<Status, { label: string; kind: 'neutral' | 'ok' | 'warn' 
           />
         } @else {
           <ui-empty small scene="search" [heading]="'common.noMatch' | transloco">
-            <button uiButton="secondary" type="button" (click)="text.set(''); setStatus('')">
+            <button uiButton="secondary" type="button" (click)="source.clear()">
               {{ 'common.clearFilters' | transloco }}
             </button>
           </ui-empty>
         }
-      } @else if (messages.isLoading()) {
+      } @else if (source.loading()) {
         <ui-skeleton />
       }
     </ui-card>
@@ -176,58 +160,28 @@ const STATUSES: Record<Status, { label: string; kind: 'neutral' | 'ok' | 'warn' 
   `,
 })
 export class MailMessages {
-  protected readonly sort = new Sort('-received');
   private readonly api = inject(Api);
   readonly mailbox = input.required<Mailbox>();
   /** After "Check now", also a failed one; true when some mail added operations. */
   readonly checkedNow = output<boolean>();
   protected readonly statuses = Object.entries(STATUSES);
-  protected readonly size = 20;
   protected readonly form = new Submit();
-  protected readonly text = signal('');
-  protected readonly query = signal('');
-  protected readonly filters = urlState({ status: '' });
+  protected readonly source = messagesSource();
   protected readonly advanced = signal(false);
-  protected readonly page = linkedSignal<unknown, number>({
-    source: () => [this.query(), this.filters(), this.sort.order()],
-    computation: () => 1,
-  });
-  protected readonly messages = getPage<Message>(() => ({
-    url: 'mail/messages',
-    query: {
-      q: this.query(),
-      status: this.filters().status,
-      page: this.page(),
-      pageSize: this.size,
-      sort: this.sort.order(),
-    },
-  }));
-  protected readonly rows = latest(this.messages);
-  /** Nothing came yet, as opposed to nothing found. */
-  protected readonly blank = computed(
-    () => this.rows()?.total === 0 && !this.filters().status && !this.query(),
-  );
   protected readonly checked = computed(() => {
     const at = this.mailbox().checkedAt;
     return at ? tr('import.checkedAt', { at: day(at) }) : tr('import.neverChecked');
   });
 
-  constructor() {
-    debounce(this.text, this.query);
-  }
-
   protected status = (s: Status) => STATUSES[s] ?? { label: s, kind: 'neutral' as const };
   protected files = (m: Message) => m.attachments.map((a) => a.name).join(', ') || '–';
-  protected setStatus(status: string) {
-    this.filters.set({ status });
-  }
 
   protected async check() {
     let result = { fetched: 0, imported: 0 };
     const ok = await this.form.run(async () => {
       result = await this.api.post<{ fetched: number; imported: number }>('mail/check');
     });
-    this.messages.reload();
+    this.source.reload();
     this.checkedNow.emit(ok && result.imported > 0);
     if (!ok) return;
     const { fetched, imported } = result;

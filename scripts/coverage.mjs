@@ -14,6 +14,7 @@ const GUARDED = [
   /^apps\/web\/src\/app\/features\/[^/]+\/[a-z-]*model\.ts$/,
   /^apps\/web\/src\/app\/shell\/search-model\.ts$/,
   /^apps\/web\/src\/app\/ui\/(format|chart\/geometry)\.ts$/,
+  /^apps\/web\/src\/app\/core\/data-source\.ts$/,
 ];
 
 const root = resolve(import.meta.dirname, '..');
