@@ -76,6 +76,11 @@ export const test = base.extend<{ open: (view: string) => Promise<void> }, Seede
       await page.goto(viewAt(view, home.ids));
       await page.waitForLoadState('networkidle');
       // Under load the network can go quiet before the app has drawn its first screen.
-      await page.locator('main').first().waitFor();
+      const main = page.locator('main').first();
+      // A blip of the machine's network (ERR_NETWORK_CHANGED) can drop a script of the app; one reload fetches it again.
+      await main.waitFor({ timeout: 15_000 }).catch(async () => {
+        await page.reload();
+        await main.waitFor();
+      });
     }),
 });
