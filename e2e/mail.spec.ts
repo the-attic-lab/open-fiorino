@@ -85,7 +85,7 @@ function fillInbox(imap: FakeImap) {
   imap.add(writeMail({ from: 'obcy@example.org', subject: 'Pilna faktura', files: [csv] }));
 }
 
-async function connect(page: Page, port: number) {
+async function connect(page: Page, port: number, count = 7) {
   const box = page.locator('app-mail-box');
   await box.getByLabel('Serwer IMAP').fill('127.0.0.1');
   await box.getByText('Szyfrowanie TLS').click();
@@ -95,9 +95,31 @@ async function connect(page: Page, port: number) {
   await box.getByLabel('Hasło', { exact: true }).fill(LOGIN.password);
   await box.getByLabel('Dozwoleni nadawcy').fill('bank.example\nxtb.example');
   await box.getByRole('button', { name: 'Sprawdź połączenie' }).click();
-  await expect(box.getByText('Połączenie działa. W folderze jest 7 maili.')).toBeVisible();
+  await expect(box.getByText(`Połączenie działa. W folderze jest ${count} maili.`)).toBeVisible();
   await box.getByRole('button', { name: 'Zapisz' }).click();
   await expect(box.getByText('Skrzynka zapisana.')).toBeVisible();
+}
+
+/** The usual inbox and 20 newsletters, a day apart, so the list has two pages. */
+async function fullInbox(page: Page) {
+  const imap = new FakeImap(LOGIN.username, LOGIN.password);
+  const port = await imap.start();
+  fillInbox(imap);
+  for (let i = 1; i <= 20; i++)
+    imap.add(
+      writeMail({
+        from: 'XTB <newsletter@xtb.example>',
+        subject: `Biuletyn ${String(i).padStart(2, '0')}`,
+        date: new Date(Date.now() - i * 86_400_000),
+      }),
+    );
+  await signUp(page);
+  await page.goto('/import?source=mail');
+  await connect(page, port, 27);
+  const list = page.locator('app-mail-messages');
+  await list.getByRole('button', { name: 'Sprawdź teraz' }).click();
+  await expect(list.getByText('Nowe maile: 27.')).toBeVisible();
+  return { imap, list, rows: list.locator('tbody tr') };
 }
 
 const row = (page: Page, subject: string) => page.locator('app-mail-messages tr', { hasText: subject });
@@ -284,4 +306,50 @@ test('the mailbox form cannot reach the server network unless the administrator 
   await form.getByLabel('Dozwoleni nadawcy').fill('xtb.example');
   await form.getByRole('button', { name: 'Sprawdź połączenie' }).click();
   await expect(form.getByText(/sieci wewnętrznej/).first()).toBeVisible();
+});
+
+test('the list of mails searches, filters, sorts and turns pages, and a reload keeps the choices', async ({
+  page,
+}) => {
+  const { imap, list, rows } = await fullInbox(page);
+  await expect(rows).toHaveCount(20);
+  await list.getByRole('button', { name: 'Następna strona' }).click();
+  await expect(rows).toHaveCount(7);
+
+  await list.getByRole('button', { name: /^Filtry/ }).click();
+  await list.getByLabel('Status').selectOption({ label: 'Pominięty' });
+  await expect(rows).toHaveCount(20);
+  await expect(rows.filter({ hasNotText: 'Pominięty' })).toHaveCount(0);
+  await list.getByRole('searchbox', { name: 'Szukaj maili' }).fill('Biuletyn 1');
+  await expect(rows).toHaveCount(11);
+  await expect(rows.first()).toContainText('Biuletyn 01');
+  await list.getByRole('columnheader', { name: 'Wysłany' }).getByRole('button').click();
+  await expect(page).toHaveURL(/sort=received/);
+  await expect(rows.first()).toContainText('Biuletyn 19');
+  await expect(page).toHaveURL(/status=skipped/);
+
+  await page.reload();
+  await expect(rows.first()).toContainText('Biuletyn 19');
+  await expect(rows).toHaveCount(11);
+  await expect(list.getByRole('searchbox', { name: 'Szukaj maili' })).toHaveValue('Biuletyn 1');
+  await expect(list.getByRole('button', { name: 'Filtry (1)' })).toBeVisible();
+  await expect(list.getByRole('columnheader', { name: 'Wysłany' })).toHaveAttribute('aria-sort', 'ascending');
+  await imap.stop();
+});
+
+test('"Sprawdź teraz" keeps the rows that did not change and does not scroll the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  const { imap, list, rows } = await fullInbox(page);
+  await expect(rows).toHaveCount(20);
+  const check = list.getByRole('button', { name: 'Sprawdź teraz' });
+  await check.evaluate((b) => scrollTo(0, b.getBoundingClientRect().top + scrollY - 100));
+  const before = await page.evaluate(() => scrollY);
+  expect(before).toBeGreaterThan(0);
+  const shown = await Promise.all([0, 5, 19].map((i) => rows.nth(i).elementHandle()));
+  await check.click();
+  await expect(list.getByText('Nie ma nowych maili.')).toBeVisible();
+  await expect(check).toBeEnabled();
+  for (const r of shown) expect(await r!.evaluate((e) => e.isConnected)).toBe(true);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  await imap.stop();
 });
