@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { inviteExpiry, keepsOwner, levelChoices, onLeave } from './engine.js';
+import type { Role } from '../common/access.js';
+import { inviteExpiry, keepsOwner, lastRunner, levelChoices, onLeave, serverHeir } from './engine.js';
 
 const owner = { id: 1, role: 'owner' as const, disabled: false };
 const importer = { id: 2, role: 'importer' as const, disabled: false };
@@ -72,5 +73,41 @@ describe('onLeave', () => {
   it('never passes the household to someone without access', () => {
     expect(onLeave([owner, gone], 1, 4)).toHaveProperty('error');
     expect(onLeave([owner, { ...gone, role: 'owner' as const }], 1)).toHaveProperty('error');
+  });
+});
+
+describe('the administration of the server when its administrator leaves', () => {
+  const p = (id: number, role: Role, serverAdmin = false, disabled = false) => ({
+    id,
+    role,
+    serverAdmin,
+    disabled,
+  });
+
+  it('stays with the others when someone else runs it too, or the one leaving never did', () => {
+    expect(serverHeir([p(1, 'owner', true), p(2, 'owner')], 1, 1)).toEqual({ after: 'others' });
+    expect(serverHeir([p(1, 'owner'), p(2, 'owner', true)], 1, 1)).toEqual({ after: 'others' });
+    expect(serverHeir([], 1, 0)).toEqual({ after: 'others' });
+  });
+  it('goes to the oldest adult with access in the same home', () => {
+    const home = [
+      p(1, 'viewer', true),
+      p(2, 'child'),
+      p(3, 'importer', false, true),
+      p(4, 'viewer'),
+      p(5, 'owner'),
+    ];
+    expect(serverHeir(home, 1, 0)).toEqual({ after: 'home', heir: 4 });
+  });
+  it('goes to nobody without another adult with access', () => {
+    expect(serverHeir([p(1, 'owner', true), p(2, 'child'), p(3, 'owner', false, true)], 1, 0)).toEqual({
+      after: 'nobody',
+    });
+  });
+  it('cannot lose its only administrator with access', () => {
+    expect(lastRunner([1], 1)).toBe(true);
+    expect(lastRunner([1, 2], 1)).toBe(false);
+    expect(lastRunner([2], 1)).toBe(false);
+    expect(lastRunner([], 1)).toBe(false);
   });
 });

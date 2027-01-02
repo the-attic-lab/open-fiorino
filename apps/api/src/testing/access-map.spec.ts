@@ -106,7 +106,9 @@ function routesOfApp(): Found[] {
           out.push({
             key: `${method} ${base}${tail ? `/${tail}` : ''}`,
             login: meta<string>('auth', handler, controller) ?? 'session',
-            roles: roleRule(meta<Role[]>('roles', handler, controller)),
+            roles: meta<boolean>('server', handler, controller)
+              ? 'server'
+              : roleRule(meta<Role[]>('roles', handler, controller)),
             confirm: meta<string>('confirmed', handler),
             way: meta<string>('way', handler),
             sends: sentBy(controller, name, idFields),

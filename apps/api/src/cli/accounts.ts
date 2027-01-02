@@ -20,8 +20,8 @@ export const accounts: Command = {
   summary: 'Lists the accounts on this server.',
   options: { json: { type: 'boolean' } },
   help: [
-    'Lists every account with its home, role, ways to sign in, two-step sign-in, access and the last use of a session',
-    '(UTC). "cut off": none of its ways is in SIGN_IN_METHODS, so nobody can sign in to it.',
+    'Lists every account with its home, role, ways to sign in, two-step sign-in, access, the last use of a session',
+    '(UTC) and whether it runs the server. "cut off": none of its ways is in SIGN_IN_METHODS, so nobody can sign in to it.',
     '--json gives the same for a script.',
   ],
   run: async (app, { options }, io) => {
@@ -30,7 +30,7 @@ export const accounts: Command = {
       options['json']
         ? JSON.stringify(list, null, 2)
         : table(
-            ['ID', 'E-MAIL', 'NAME', 'HOME', 'ROLE', 'SIGN-IN', 'TWO-STEP', 'ACCESS', 'LAST USED'],
+            ['ID', 'E-MAIL', 'NAME', 'HOME', 'ROLE', 'SIGN-IN', 'TWO-STEP', 'ACCESS', 'LAST USED', 'SERVER'],
             list.map((a) => [
               String(a.id),
               a.email,
@@ -41,6 +41,7 @@ export const accounts: Command = {
               a.twoFactor ? 'on' : 'off',
               a.disabled ? 'withdrawn' : 'yes',
               when(a.lastUsedAt),
+              a.serverAdmin ? 'admin' : '',
             ]),
           ),
     );
@@ -107,5 +108,36 @@ export const addAccount: Command = {
     const id = await app.get(Administration).addAccount(email.data, name);
     if (id === null) throw new CliError(`There is already an account with the e-mail ${email.data}.`);
     await printLink(app, { id, email: email.data }, io);
+  },
+};
+
+export const admin: Command = {
+  name: 'admin',
+  summary: 'Lets a person run the server from the app, or takes it away.',
+  takes: ['e-mail'],
+  options: { remove: { type: 'boolean' }, ...YES },
+  help: [
+    'The person gets the page Administration, apart from their role in the home; a child cannot. It gives no right in any',
+    'home. --remove takes it away, --yes skips the question then. `openfiorino accounts` shows who has it.',
+  ],
+  run: async (app, input, io) => {
+    const a = await accountOf(app, input.values['e-mail']!);
+    const remove = input.options['remove'] === true;
+    if (remove) {
+      if (!a.serverAdmin) throw new CliError(`${a.email} does not run the server.`);
+      await confirm(
+        io,
+        input,
+        `Take the administration of the server away from ${a.email} (person ${a.id})?`,
+      );
+    } else {
+      if (a.serverAdmin) throw new CliError(`${a.email} runs the server already.`);
+      if (a.role === 'child')
+        throw new CliError(`${a.email} is a child in their home, and a child cannot run the server.`);
+    }
+    await app.get(Administration).runsServer(a.id, !remove);
+    io.out(remove ? `${a.email} no longer runs the server.` : `${a.email} runs the server now.`);
+    if (remove && !(await app.get(Administration).accounts()).some((x) => x.serverAdmin && !x.disabled))
+      io.err('Nobody with access runs the server now. Give it back with: openfiorino admin <e-mail>');
   },
 };

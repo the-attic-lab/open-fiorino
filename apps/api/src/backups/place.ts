@@ -15,9 +15,11 @@ export class CopyFailed extends Error {}
 export class Place {
   private constructor(readonly dir: string) {}
 
-  /** The place, or why there is none. */
-  static async open(dir = process.env['BACKUP_DIR']): Promise<Place | { none: string }> {
-    if (!dir?.trim()) return { none: 'BACKUP_DIR is not set' };
+  /** The place, or why there is none: in a sentence for the log, and as a word for the screen. */
+  static async open(
+    dir = process.env['BACKUP_DIR'],
+  ): Promise<Place | { none: string; why: 'unset' | 'locked' }> {
+    if (!dir?.trim()) return { none: 'BACKUP_DIR is not set', why: 'unset' };
     const path = resolve(dir);
     try {
       await mkdir(path, { recursive: true, mode: 0o700 });
@@ -25,7 +27,10 @@ export class Place {
       await (await open(probe, 'w', 0o600)).close();
       await rm(probe);
     } catch (e) {
-      return { none: `${path} cannot be written to (${(e as NodeJS.ErrnoException).code ?? 'error'})` };
+      return {
+        none: `${path} cannot be written to (${(e as NodeJS.ErrnoException).code ?? 'error'})`,
+        why: 'locked',
+      };
     }
     // A volume made by an older Docker may be open to others.
     await chmod(path, 0o700).catch(() => undefined);

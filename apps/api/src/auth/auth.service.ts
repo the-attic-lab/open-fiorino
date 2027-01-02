@@ -12,11 +12,12 @@ import type { Request, Response } from 'express';
 import { detectTransfers } from '../bank/transfers.js';
 import { lookOnly, type Member, type Role, type Whose } from '../common/access.js';
 import { Db, type Queryable } from '../db/db.service.js';
-import { type MemberRow, onLeave } from '../household/engine.js';
+import { type MemberRow, onLeave, type RunnerRow, serverHeir } from '../household/engine.js';
 import { AccessLinks, type LinkOwner } from './access-links.js';
 import { Attempts } from './attempts.js';
 import { checkPassword, guessable, hashPassword } from './password.js';
 import { note } from './journal.js';
+import { lockRunners, markRunner } from './server-admin.js';
 import { setSession } from './cookies.js';
 import { deviceName } from './device.js';
 import { matchStep, newSecret, normalizeCode, otpauthUri, recoveryCodes } from './totp.js';
@@ -60,6 +61,8 @@ export interface User extends Member {
   lastLanguage: Language | null;
   /** Set when the request came with an API token. */
   tokenScope?: TokenScope;
+  /** Runs the server: a mark apart from the role in the home, with no right in any home. */
+  serverAdmin: boolean;
 }
 
 export interface Session {
@@ -100,7 +103,7 @@ const fieldProblem = (field: string, code: 'auth.giveCode') => ({
 });
 
 const FIELDS =
-  'u.id, u.email, u.name, h.name AS household, u.household_id AS "householdId", u.role, u.totp_secret IS NOT NULL AS "twoFactor", u.language, u.last_language AS "lastLanguage"';
+  'u.id, u.email, u.name, h.name AS household, u.household_id AS "householdId", u.role, u.totp_secret IS NOT NULL AS "twoFactor", u.language, u.last_language AS "lastLanguage", u.server_admin AS "serverAdmin"';
 /** Minutes a proof that it is the person lasts, in one session. */
 export const CONFIRMED_MINUTES = 5;
 const FRESH = `confirmed_at > now() - interval '${CONFIRMED_MINUTES} minutes'`;
@@ -526,6 +529,8 @@ export class AuthService {
       if ('error' in next)
         throw new BadRequestException({ message: next.error, fields: { successor: next.error } });
       if ('owner' in next) await q.query(`UPDATE users SET role = 'owner' WHERE id = $1`, [next.owner]);
+      const runs = await this.serverAfter(q, user);
+      if (runs.after === 'home') await markRunner(q, runs.heir, true, user.id);
       // A category only they knew of goes too, unless something of the others uses it.
       await q.query(
         `DELETE FROM categories c WHERE c.user_id = $1
@@ -542,6 +547,17 @@ export class AuthService {
       }
       await detectTransfers(q, user.householdId, true);
     });
+  }
+
+  /** Who runs the server once `user` removes their account; the window of removal says it beforehand. */
+  async serverAfter(q: Queryable, user: Pick<User, 'id' | 'householdId'>) {
+    const runners = await lockRunners(q);
+    const home = await q.query<RunnerRow>(
+      `SELECT id, role, disabled_at IS NOT NULL AS disabled, server_admin AS "serverAdmin" FROM users
+       WHERE household_id = $1 ORDER BY created_at, id`,
+      [user.householdId],
+    );
+    return serverHeir(home, user.id, runners.filter((id) => id !== user.id).length);
   }
 
   /** Signing in is a proof too. */

@@ -78,7 +78,7 @@ describe('limits of signing in', () => {
 describe('the log of access', () => {
   it('has one line for each event, with the person and none of their secrets', async () => {
     const auth = new AuthService(db, new AccessLinks(db), new Ways(db));
-    const user = { ...person, householdId: 1, role: 'owner' as const, household: 'Dom' };
+    const user = { ...person, householdId: 1, role: 'owner' as const, household: 'Dom', serverAdmin: false };
     const events: [() => Promise<unknown>, RegExp][] = [
       [() => auth.login(person.email, PASSWORD, 'a'), /^person 7: signed in$/],
       [() => wrong(auth, 'a'), /^person 7: sign-in failed/],

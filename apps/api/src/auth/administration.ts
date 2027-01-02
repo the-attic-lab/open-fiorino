@@ -4,6 +4,7 @@ import { Db } from '../db/db.service.js';
 import { AccessLinks } from './access-links.js';
 import { AuthService } from './auth.service.js';
 import { note } from './journal.js';
+import { markRunner } from './server-admin.js';
 import { isCutOff, Ways, waysOf } from './ways.js';
 
 export interface Account {
@@ -22,6 +23,8 @@ export interface Account {
   disabled: boolean;
   /** Of the sessions still open. */
   lastUsedAt: Date | null;
+  /** Runs the server, apart from the role in the home. */
+  serverAdmin: boolean;
 }
 
 /**
@@ -41,7 +44,7 @@ export class Administration {
     const rows = await this.db.query<Omit<Account, 'cutOff'>>(
       `SELECT u.id, u.email, u.name, h.id AS "householdId", h.name AS household, u.role,
               u.totp_secret IS NOT NULL AS "twoFactor", ${waysOf()} AS ways, u.disabled_at IS NOT NULL AS disabled,
-              (SELECT max(s.used_at) FROM sessions s WHERE s.user_id = u.id) AS "lastUsedAt"
+              u.server_admin AS "serverAdmin", (SELECT max(s.used_at) FROM sessions s WHERE s.user_id = u.id) AS "lastUsedAt"
        FROM users u JOIN households h ON h.id = u.household_id ORDER BY u.id`,
     );
     const on = this.ways.offered().map((w) => w.name);
@@ -69,6 +72,11 @@ export class Administration {
     });
     if (row) note('account added by the administrator of the server', row.id);
     return row && row.id;
+  }
+
+  /** Gives or takes the mark of the administrator of the server; the command has checked the person. */
+  async runsServer(userId: number, on: boolean): Promise<void> {
+    await this.db.tx((q) => markRunner(q, userId, on));
   }
 
   async turnOffTwoFactor(userId: number): Promise<void> {

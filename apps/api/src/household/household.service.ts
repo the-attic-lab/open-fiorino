@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { note } from '../auth/journal.js';
+import { lockRunners, markRunner } from '../auth/server-admin.js';
 import { AuthService, type User } from '../auth/auth.service.js';
 import { INVITE_DAYS, sha } from '../auth/tokens.js';
 import {
@@ -19,7 +20,7 @@ import {
   Writes,
 } from '../common/access.js';
 import { Db } from '../db/db.service.js';
-import { inviteExpiry, keepsOwner, levelChoices, type MemberRow } from './engine.js';
+import { inviteExpiry, keepsOwner, lastRunner, levelChoices, type RunnerRow } from './engine.js';
 import { problem, says } from '../i18n/texts.js';
 
 const LEVELS = ['full', 'balance', 'hidden'] as const;
@@ -182,6 +183,11 @@ export class HouseholdService {
       if (!now) throw new NotFoundException(problem('common.noPerson'));
       if (now.role !== person.role) throw new ConflictException(problem('household.roleJustChanged'));
       if (!keepsOwner(members, id, { role })) throw new ConflictException(problem('household.ownerNeeded'));
+      if (role === 'child' && now.serverAdmin) {
+        if (lastRunner(await lockRunners(q), id))
+          throw new ConflictException(problem('household.lastServerAdminChild'));
+        await markRunner(q, id, false, user.id);
+      }
       await q.query('UPDATE users SET role = $2 WHERE id = $1', [id, role]);
     });
     note(`role changed from ${person.role} to ${role}`, id, user.id);
@@ -195,6 +201,8 @@ export class HouseholdService {
       const members = await this.lockMembers(q, user.householdId);
       if (!members.some((m) => m.id === id)) throw new NotFoundException(problem('common.noPerson'));
       if (!keepsOwner(members, id, 'revoke')) throw new ConflictException(problem('household.ownerNeeded'));
+      if (lastRunner(await lockRunners(q), id))
+        throw new ConflictException(problem('household.lastServerAdmin'));
       await q.query('UPDATE users SET disabled_at = coalesce(disabled_at, now()) WHERE id = $1', [id]);
       await q.query('DELETE FROM sessions WHERE user_id = $1', [id]);
       await q.query('DELETE FROM api_tokens WHERE user_id = $1', [id]);
@@ -346,10 +354,10 @@ export class HouseholdService {
     };
   }
 
-  private async lockMembers(q: Pick<Db, 'query'>, householdId: number): Promise<MemberRow[]> {
+  private async lockMembers(q: Pick<Db, 'query'>, householdId: number): Promise<RunnerRow[]> {
     await q.query('SELECT 1 FROM households WHERE id = $1 FOR UPDATE', [householdId]);
-    return q.query<MemberRow>(
-      'SELECT id, role, disabled_at IS NOT NULL AS disabled FROM users WHERE household_id = $1',
+    return q.query<RunnerRow>(
+      'SELECT id, role, disabled_at IS NOT NULL AS disabled, server_admin AS "serverAdmin" FROM users WHERE household_id = $1',
       [householdId],
     );
   }

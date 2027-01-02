@@ -1,4 +1,10 @@
-import { ForbiddenException, Injectable, NotFoundException, SetMetadata } from '@nestjs/common';
+import {
+  applyDecorators,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  SetMetadata,
+} from '@nestjs/common';
 import { Db } from '../db/db.service.js';
 import { problem, type TextKey } from '../i18n/texts.js';
 
@@ -70,6 +76,26 @@ export const ADULTS: readonly Role[] = ['owner', 'importer', 'viewer'];
 
 export function requireAdult(m: Member): void {
   if (!ADULTS.includes(m.role)) throw new ForbiddenException(problem('common.adultsOnly'));
+}
+
+/**
+ * Routes of whoever runs the server, whatever their role in the home: only for an account with the mark, and only
+ * with a session, never an MCP token. The mark gives no right in any home.
+ */
+export const ServerAdmins = () => applyDecorators(Roles(...EVERYONE), SetMetadata('server', true));
+
+/** The signed-in person as far as the server goes. */
+export interface Runner {
+  serverAdmin: boolean;
+  tokenScope?: string;
+}
+
+export function runsServer(p: Runner): boolean {
+  return p.serverAdmin && p.tokenScope === undefined;
+}
+
+export function requireServerAdmin(p: Runner): void {
+  if (!runsServer(p)) throw new ForbiddenException(problem('common.serverAdminsOnly'));
 }
 
 /**

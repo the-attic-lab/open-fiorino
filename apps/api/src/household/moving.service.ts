@@ -61,7 +61,9 @@ export class MovingService {
 
   /** Everything or nothing: until this ends well, neither home sees anything of the other. */
   async accept(user: User, token: string): Promise<void> {
-    await this.invite(this.db, user, token);
+    const { role } = await this.invite(this.db, user, token);
+    if (role === 'child' && user.serverAdmin)
+      throw new ConflictException(problem('household.serverAdminNotChild'));
     await this.db.tx(async (q) => {
       const invite = await this.invite(q, user, token, true);
       const [from, to] = [user.householdId, invite.householdId];

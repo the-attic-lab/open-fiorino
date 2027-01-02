@@ -30,6 +30,7 @@ import { RemindersModule } from './reminders/reminders.module.js';
 import { BackupsModule } from './backups/backups.module.js';
 import { ThingsModule } from './things/things.module.js';
 import { DepositsModule } from './deposits/deposits.module.js';
+import { AdminModule } from './admin/admin.module.js';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { DepositsModule } from './deposits/deposits.module.js';
     BackupsModule,
     ThingsModule,
     DepositsModule,
+    AdminModule,
   ],
   controllers: [HealthController, ProjectController],
   providers: [

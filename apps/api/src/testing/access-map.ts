@@ -10,9 +10,10 @@ export type Login = 'public' | 'session' | 'token';
 /**
  * Which roles pass the route guard. `default`: everyone reads (GET), the administrator changes; `importers`: uploads,
  * downloads and settings of the person, also for the importer; `everyone`: a personal route every role may use;
- * `owner`: only the administrator, also to read; `adults`: not a child.
+ * `owner`: only the administrator, also to read; `adults`: not a child; `server`: only an account that runs the server,
+ * whatever its role in the home, and never an MCP token.
  */
-export type RoleRule = 'default' | 'importers' | 'everyone' | 'owner' | 'adults';
+export type RoleRule = 'default' | 'importers' | 'everyone' | 'owner' | 'adults' | 'server';
 
 /**
  * What the route reaches. `none`: no stored data; `self`: rows of the signed-in person;
@@ -146,6 +147,10 @@ export const ROUTES: Record<string, RouteAccess> = {
   'GET /api/auth/tokens': at('self'),
   'POST /api/auth/tokens': personal({ confirm: 'always' }),
   'DELETE /api/auth/tokens/:id': personal({ ids: { id: 'api_tokens' } }),
+
+  'GET /api/admin': at('app', { roles: 'server' }),
+  'GET /api/admin/system': at('app', { roles: 'server' }),
+  'GET /api/admin/leaving': at('self', { roles: 'server' }),
 
   'GET /api/imports': at('accounts'),
   'GET /api/imports/sources': at('none'),

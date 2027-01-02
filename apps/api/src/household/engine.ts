@@ -53,3 +53,28 @@ export function onLeave(members: MemberRow[], leaving: number, successor?: numbe
   if (!active.some((m) => m.id === successor)) return { error: tr('household.successorNeedsAccess') };
   return { owner: successor };
 }
+
+/** A person of the home as far as running the server goes, the oldest account first. */
+export interface RunnerRow extends MemberRow {
+  serverAdmin: boolean;
+}
+
+/**
+ * What happens to the mark of the administrator of the server when `leaving` removes their account: nothing when
+ * they have none or another account with access has it too (`others`, anywhere on the server); else it goes to the
+ * oldest adult with access in the same home, or to nobody.
+ */
+export function serverHeir(
+  home: RunnerRow[],
+  leaving: number,
+  others: number,
+): { after: 'others' } | { after: 'home'; heir: number } | { after: 'nobody' } {
+  const me = home.find((m) => m.id === leaving);
+  if (!me?.serverAdmin || others > 0) return { after: 'others' };
+  const heir = home.find((m) => m.id !== leaving && !m.disabled && m.role !== 'child');
+  return heir ? { after: 'home', heir: heir.id } : { after: 'nobody' };
+}
+
+/** `person` is the only account with access and the mark, so withdrawing their access would leave the server without one. */
+export const lastRunner = (runners: number[], person: number) =>
+  runners.length === 1 && runners[0] === person;

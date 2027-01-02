@@ -5,7 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import { AuthModule } from '../auth/auth.module.js';
 import { DbModule } from '../db/db.module.js';
 import { difference } from '../db/migrate.js';
-import { accounts, addAccount, link, twoFactorOff } from './accounts.js';
+import { accounts, addAccount, admin, link, twoFactorOff } from './accounts.js';
 import { backup, backups, migrateCommand, restore } from './backup.js';
 import { CliError, type Io } from './command.js';
 import { run } from './run.js';
@@ -49,7 +49,7 @@ const io: Io = {
 };
 
 process.exitCode = await run(
-  [accounts, link, addAccount, twoFactorOff, backup, backups, restore, migrateCommand, version],
+  [accounts, link, addAccount, admin, twoFactorOff, backup, backups, restore, migrateCommand, version],
   process.argv.slice(2),
   io,
   open,

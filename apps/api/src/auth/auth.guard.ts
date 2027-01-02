@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { refusal, type Role, rolesFor } from '../common/access.js';
+import { refusal, requireServerAdmin, type Role, rolesFor } from '../common/access.js';
 import { sessionToken } from './cookies.js';
 import { AuthService, type User } from './auth.service.js';
 import { type WayName, Ways } from './ways.js';
@@ -82,6 +82,8 @@ export class AuthGuard implements CanActivate {
     if (!rolesFor(req.method, declared).includes(user.role)) {
       throw new ForbiddenException(refusal(user.role));
     }
+    if (this.reflector.getAllAndOverride<boolean>('server', [ctx.getHandler(), ctx.getClass()]))
+      requireServerAdmin(user);
     this.wayOn(ctx);
     const confirmed = this.reflector.get<string | undefined>('confirmed', ctx.getHandler());
     // An MCP token has no session, so it can never pass here.
