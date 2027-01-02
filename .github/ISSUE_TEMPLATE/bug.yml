@@ -29,7 +29,7 @@ body:
     id: place
     attributes:
       label: Where it runs
-      placeholder: Synology NAS, Safari on a phone
+      placeholder: the system with Docker, Safari on a phone
   - type: textarea
     id: log
     attributes:

@@ -21,7 +21,7 @@
 
 You upload a statement from your bank or a file from your broker. OpenFiorino sorts it out and answers the questions a household really has: how much is left this month, are my investments up or down, and when will the loan end.
 
-- **Yours.** It runs at home, on a computer or a NAS. No account with us, no telemetry, no ads. The code is open.
+- **Yours.** It runs at home, on any computer with Docker. No account with us, no telemetry, no ads. The code is open.
 - **Made for Poland.** Nine banks, XTB, Bossa, treasury bonds, IKE, IKZE, PPK and PIT-38.
 - **Safe to try.** It only reads and counts: it cannot move your money.
 
@@ -67,7 +67,7 @@ echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
 docker compose up -d
 ```
 
-Open <http://localhost:4400>. No file at hand? Upload [this one, with invented trades](https://github.com/the-attic-lab/open-fiorino/raw/main/integrations/xtb/examples/cash.xlsx). The same step by step, for a NAS and for a home network: [Installation](#installation).
+Open <http://localhost:4400>. No file at hand? Upload [this one, with invented trades](https://github.com/the-attic-lab/open-fiorino/raw/main/integrations/xtb/examples/cash.xlsx). The same step by step, also for other devices in your home network: [Installation](#installation).
 
 ## Everything it can do
 
@@ -125,7 +125,23 @@ What it does not do: it orders no payments, buys nothing and advises nothing. It
 
 ## Installation
 
-You need a computer or NAS with [Docker](https://docs.docker.com/get-started/get-docker/) and Docker Compose 2, and about 1.5 GB of disk. Running, the app takes about 100 MB of memory with its database. It works on ordinary computers (amd64) and on 64-bit ARM, such as a Raspberry Pi 4.
+The app runs in Docker, on any computer and system that has it.
+
+### What you need
+
+- [Docker](https://docs.docker.com/get-started/get-docker/) with Compose 2.
+- A 64-bit processor: amd64 (Intel, AMD) or arm64.
+- Memory and disk that are free, not all the computer has:
+
+| | Memory | Disk |
+|---|---|---|
+| At least | 1 GB | 1.5 GB |
+| Recommended | 2 GB | 3 GB |
+| Building [from the code](#from-the-code) | 2 GB | 3 GB |
+
+With its database the app usually takes 110 to 180 MB of memory. It needs more for a moment while it reads files: 590 MB with three large ones at once. An update takes about 390 MB more disk, until you remove the old image.
+
+### Step by step
 
 1. Make a folder for it:
 
@@ -156,11 +172,11 @@ You need a computer or NAS with [Docker](https://docs.docker.com/get-started/get
 
 You invite your household with a link from the Household screen. Just looking? Upload [a file with invented trades](https://github.com/the-attic-lab/open-fiorino/raw/main/integrations/xtb/examples/cash.xlsx) on the Import screen.
 
-On a NAS without a terminal: make a project in its Docker app (Container Manager, Portainer), paste the [Compose file](https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml) and add `POSTGRES_PASSWORD` to its variables.
+Without a terminal: make a project (stack) in the app you manage Docker with, paste the [Compose file](https://github.com/the-attic-lab/open-fiorino/releases/latest/download/compose.yml) and add `POSTGRES_PASSWORD` to its variables.
 
 An AI agent can install it for you: ask it to follow [AGENTS.md](https://github.com/the-attic-lab/open-fiorino/blob/main/AGENTS.md).
 
-### NAS and home network
+### Other devices at home
 
 By default the app answers only on this computer. To open it to your home network:
 
@@ -223,7 +239,7 @@ The `openfiorino` command lists accounts and helps people who cannot sign in, fo
 
 ### From the code
 
-You need git, 2 GB of free memory and about 3 GB of disk, because the app is built on your computer:
+You also need git, and [memory and disk](#what-you-need) for building the app on your computer:
 
 ```bash
 git clone https://github.com/the-attic-lab/open-fiorino.git openfiorino

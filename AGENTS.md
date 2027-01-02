@@ -64,7 +64,7 @@ Mistakes agents make here most often:
 - A changed migration. Add a new file; existing ones never change.
 - A tax rate, limit or date from memory. Take it from an official source and keep the link beside it.
 - A check turned off (`oxlint-disable`, `@ts-ignore`, `.only`). Fix the cause.
-- A new library without need. The app must stay light enough for a NAS.
+- A new library without need. The app must stay light enough for a small home server.
 - Real names, statements, account numbers or paths from your computer in code, tests, pictures or commits. Invent them: `ola@example.com`.
 - A change people notice without a line in [CHANGELOG.md](CHANGELOG.md), or a line about code instead of what they can do now ([CONTRIBUTING.md](CONTRIBUTING.md#the-changelog)).
 - A new outside service that is on by default, or missing from [SECURITY.md](SECURITY.md#what-leaves-the-server).

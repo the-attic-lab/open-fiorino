@@ -42,7 +42,7 @@ services:
   db:
     image: postgres:18-alpine
     restart: unless-stopped
-    # Small settings: this database serves one household, often on a NAS.
+    # Small settings: this database serves one household, often on a small computer.
     command: postgres -c shared_buffers=32MB -c max_connections=20 -c work_mem=4MB
     environment:
       POSTGRES_USER: openfiorino

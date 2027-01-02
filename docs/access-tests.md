@@ -50,7 +50,7 @@ What the app promises is in [SECURITY.md](../SECURITY.md). This is how it is che
 - One address can no longer lock another person out of signing in (`auth.service.ts`, three limits); a header counts only from a proxy named in `TRUST_PROXY`.
 - An MCP token and two-step sign-in need a confirmation given in the last 5 minutes in the same session; sessions end after 14 days without use; of many first sign-ups at once one gets through.
 - The limit of attempts counts an attempt before checking it, so 20 at once do not get around the block. A flood of attempts on other addresses does not lift it (`auth/attempts.ts`).
-- A write from another port of the same server is refused: another service on a NAS is another site.
+- A write from another port of the same server is refused: another service on the same machine is another site.
 - API answers have `Cache-Control: no-store`, under HTTPS `Strict-Transport-Security`, and `Permissions-Policy`.
 - The guard of mailbox addresses also refuses IPv4-compatible IPv6, SIIT, 6to4, Teredo and local NAT64.
 - Outgoing requests do not follow redirects; a currency code for NBP must be three letters.
