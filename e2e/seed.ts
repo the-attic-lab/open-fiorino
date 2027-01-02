@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { inYears, mbankFile, signUp, upload, uploadBank, xtbFile } from './helpers';
+import { inYears, mbankFile, signUp, sql, upload, uploadBank, xtbFile } from './helpers';
 
 export const LONG =
   'Przedsiębiorstwo Handlowo-Usługowe Konstantynopolitańczykowianeczka i Wspólnicy sp. z o.o.';
@@ -50,6 +50,7 @@ export const VIEWS = [
   '/household',
   '/crest',
   '/badges/invitation',
+  '/admin/system',
 ];
 
 /** Views of one thing; `{loan}` is its id in the seeded household. */
@@ -86,7 +87,9 @@ export async function seed(page: Page): Promise<string[]> {
 
 /** A household with everyday data on every screen. */
 export async function seedIds(page: Page): Promise<Ids> {
-  await signUp(page);
+  const { email } = await signUp(page);
+  // Whoever runs the server sees its page too; the first account of the test server is not this one.
+  await sql('UPDATE users SET server_admin = true WHERE email = $1', [email]);
   await page.request.patch('/api/auth/me', {
     data: { name: 'Konstancja Maria', household: LONG.slice(0, 60) },
   });

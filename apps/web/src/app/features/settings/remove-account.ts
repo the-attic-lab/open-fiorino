@@ -24,6 +24,16 @@ interface Person {
       <p>
         {{ 'settings.removeAccountWarning' | transloco: { email: auth.user()?.email } }}
       </p>
+      @switch (leaving.value()?.after) {
+        @case ('home') {
+          <p data-testid="server-after">{{ 'admin.leavingHome' | transloco }}</p>
+        }
+        @case ('nobody') {
+          <p data-testid="server-after">
+            {{ 'admin.leavingNobody' | transloco }} <code>openfiorino admin &lt;e-mail&gt;</code>
+          </p>
+        }
+      }
       @if (heirs().length) {
         <ui-field
           [label]="'settings.whoTakesOver' | transloco"
@@ -55,6 +65,10 @@ export class RemoveAccount {
   protected readonly successor = signal<number | null>(null);
   private readonly household = get<{ people: Person[] }>(() =>
     this.auth.user()?.role === 'owner' ? { url: 'household' } : undefined,
+  );
+  /** What becomes of the administration of the server, said before the account goes. */
+  protected readonly leaving = get<{ after: 'others' | 'home' | 'nobody' }>(() =>
+    this.auth.user()?.serverAdmin ? { url: 'admin/leaving' } : undefined,
   );
   /** An owner who is the only one with the role hands the household to someone with access. */
   protected readonly heirs = computed(() => {

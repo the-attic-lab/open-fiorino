@@ -18,6 +18,8 @@ export interface NavItem {
   method?: Method;
   /** Not for a child. */
   adults?: boolean;
+  /** Only for whoever runs the server. */
+  server?: boolean;
   /** Views of the screen: entries nested under it in the menu of a computer, a switch in its header on a phone. */
   views?: { path: string; label: string; query?: Record<string, string | null> }[];
   /** Its views show only while the screen offers them, such as the payoff plan with more loans. */
@@ -46,6 +48,7 @@ export const ASSET_VIEWS = [
   { path: '/investments/assets', label: tr('investments.map'), query: { view: 'map' } },
   { path: '/investments/assets', label: tr('investments.mix'), query: { view: 'mix' } },
 ];
+export const ADMIN_VIEWS = [{ path: '/admin/system', label: tr('admin.system') }];
 export const RESULT_VIEWS = [
   { path: '/investments/results', label: tr('investments.gainAndLoss'), query: { view: null } },
   { path: '/investments/results', label: tr('investments.sold'), query: { view: 'sold' } },
@@ -207,9 +210,24 @@ export const CREST: NavItem = {
 
 export const HOUSEHOLD: NavItem = { path: '/household', label: tr('shell.household'), icon: 'users' };
 export const APP_SETTINGS: NavItem = { path: '/settings', label: tr('shell.appSettings'), icon: 'gear' };
+/** The page of whoever runs the server; the search finds it also by its views. */
+export const ADMIN: NavItem = {
+  path: '/admin',
+  label: tr('admin.heading'),
+  icon: 'lock',
+  also: tr('admin.also'),
+  server: true,
+  views: ADMIN_VIEWS,
+};
 
-/** Behind the person at the bottom of the menu: the account, the household, the crest and the settings of the app. */
-export const PERSON: NavItem[] = [ACCOUNT, HOUSEHOLD, { ...CREST, label: tr('badges.title') }, APP_SETTINGS];
+/** Behind the person at the bottom of the menu: the account, the household, the crest, the settings of the app and the administration. */
+export const PERSON: NavItem[] = [
+  ACCOUNT,
+  HOUSEHOLD,
+  { ...CREST, label: tr('badges.title') },
+  APP_SETTINGS,
+  ADMIN,
+];
 
 /** Screens set up rarely: outside the menu, opened from another screen, and found by the search. */
 export const ASIDE: NavItem[] = [

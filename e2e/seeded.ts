@@ -1,5 +1,5 @@
 import { type Browser, type BrowserContext, test as base } from '@playwright/test';
-import { type Role, testServer } from './helpers';
+import { type Role, sql, testServer } from './helpers';
 import { type Ids, seedIds, viewAt } from './seed';
 
 type State = Awaited<ReturnType<BrowserContext['storageState']>>;
@@ -36,6 +36,10 @@ async function guest(browser: Browser, baseURL: string, home: Home, role: Role):
   await context.request.post('/api/auth/join', {
     data: { token: invite.token, name: role, password: 'correct-horse' },
   });
+  // Running the server gives no right in the home: they find nothing that writes on its page either.
+  await sql('UPDATE users SET server_admin = true WHERE id = $1', [
+    (await (await context.request.get('/api/auth/me')).json()).id,
+  ]);
   await context.request.patch('/api/layout/features', { data: EVERYTHING });
   const state = await context.storageState();
   await owner.close();

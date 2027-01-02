@@ -23,6 +23,8 @@ export interface User {
   twoFactor: boolean;
   role: Role;
   language: LanguageChoice;
+  /** Runs the server: the page of the administration, with no right in any home. */
+  serverAdmin: boolean;
   /** "Whose money" picked on this device: a person's id, `shared`, or null for the whole household. */
   whose?: number | 'shared' | null;
 }

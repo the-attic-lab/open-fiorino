@@ -19,11 +19,13 @@ import { Auth } from '../core/auth';
 import { focusOn } from '../core/focus';
 import { feature, Features, type FeatureId } from '../core/features';
 import { type DueReminder, Reminders } from '../core/reminders';
+import { ServerAdmin } from '../core/server-admin';
 import { Settled } from '../core/settled';
 import { tr } from '../core/i18n';
 import { Announcer, Button, Icon, Notice, plural, Logo, Skeleton } from '../ui';
 import {
   ACCOUNT,
+  ADMIN,
   APP_SETTINGS,
   ASIDE,
   CREST,
@@ -662,6 +664,7 @@ export class Shell {
   private readonly whoseMenu = viewChild(WhoseMenu);
   protected readonly tone = computed(() => this.whoseMenu()?.myTone() ?? 0);
   protected readonly features = inject(Features);
+  private readonly admin = inject(ServerAdmin);
   protected readonly searching = signal(false);
   protected readonly phone = inject(Phone);
   protected readonly side = inject(SideMenu);
@@ -677,6 +680,7 @@ export class Shell {
       tap(() => {
         void this.features.load();
         void this.reminders.load();
+        void this.admin.load();
         this.phone.visit(this.router.url);
         if (pathOf(this.router.url) !== this.path) this.settled.begin();
         this.path = pathOf(this.router.url);
@@ -706,6 +710,7 @@ export class Shell {
     ACCOUNT,
     HOUSEHOLD,
     APP_SETTINGS,
+    ...(this.admin.on() ? [ADMIN] : []),
   ]);
   /** The pillar of the open screen; outside them the last one open, at first the first one that is on. */
   protected readonly unfolded = computed(() => {
@@ -836,6 +841,7 @@ export class Shell {
 
   constructor() {
     void this.reminders.load(true);
+    void this.admin.load(true);
     this.phone.visit(this.router.url);
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const shown = inject(ShellNotices);

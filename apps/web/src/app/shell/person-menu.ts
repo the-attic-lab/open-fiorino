@@ -12,7 +12,9 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Auth } from '../core/auth';
 import { Features } from '../core/features';
-import { Avatar, Icon } from '../ui';
+import { tr } from '../core/i18n';
+import { ServerAdmin } from '../core/server-admin';
+import { Avatar, Icon, plural } from '../ui';
 import { PERSON } from './nav';
 
 /** The signed-in person at the bottom of the left menu: behind the name the account, the household, the badges, the settings and signing out. */
@@ -32,6 +34,12 @@ import { PERSON } from './nav';
       (click)="toggle()"
     >
       <ui-avatar [name]="auth.user()?.name ?? ''" [tone]="tone()" [size]="32" />
+      @if (waiting()) {
+        <em class="hint"
+          ><span aria-hidden="true">{{ waiting() }}</span
+          ><span class="visually-hidden">{{ waitingText() }}</span></em
+        >
+      }
       <span
         >{{ auth.user()?.name }}<small>{{ 'shell.personMenu' | transloco }}</small></span
       >
@@ -40,8 +48,14 @@ import { PERSON } from './nav';
     <div #menu popover="auto" (toggle)="open.set(menu.matches(':popover-open'))" (click)="close()">
       @for (i of entries(); track i.path) {
         <a [routerLink]="i.path" [attr.aria-current]="i.path === current() ? 'page' : null"
-          ><ui-icon [name]="i.icon" />{{ i.label }}</a
-        >
+          ><ui-icon [name]="i.icon" />{{ i.label }}
+          @if (i.server && waiting()) {
+            <em class="count" data-testid="admin-waiting"
+              ><span aria-hidden="true">{{ waiting() }}</span
+              ><span class="visually-hidden">{{ waitingText() }}</span></em
+            >
+          }
+        </a>
       }
       <button type="button" (click)="auth.logout()">
         <ui-icon name="logout" />{{ 'shell.signOut' | transloco }}
@@ -53,6 +67,7 @@ import { PERSON } from './nav';
       display: block;
     }
     .me {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -66,6 +81,36 @@ import { PERSON } from './nav';
       font-weight: 500;
       line-height: 1.2;
       text-align: left;
+    }
+    /* What waits for whoever runs the server shows with the menu closed too. */
+    .hint {
+      position: absolute;
+      top: 0;
+      left: 29px;
+      min-width: 17px;
+      padding: 0 4px;
+      border: 2px solid var(--menu);
+      border-radius: var(--round);
+      background: var(--action);
+      color: #fff;
+      font-size: var(--type-xs);
+      font-style: normal;
+      font-weight: 500;
+      line-height: 13px;
+      text-align: center;
+    }
+    .count {
+      min-width: 22px;
+      margin-left: auto;
+      padding: 0 6px;
+      border-radius: var(--round);
+      background: var(--action);
+      color: #fff;
+      font-size: var(--type-s);
+      font-style: normal;
+      font-weight: 500;
+      line-height: 20px;
+      text-align: center;
     }
     .me:hover,
     .me.on {
@@ -149,9 +194,18 @@ export class PersonMenu {
   /** The address of the open screen when it is one of these entries. */
   readonly current = input<string | null>(null);
   protected readonly open = signal(false);
-  /** Every entry this person may open: the badges only with them on. */
+  private readonly admin = inject(ServerAdmin);
+  /** Every entry this person may open: the badges only with them on, the administration only to whoever runs the server. */
   protected readonly entries = computed(() =>
-    PERSON.filter((i) => this.features.uses(i.method) && (!i.adults || this.auth.adult())),
+    PERSON.filter(
+      (i) =>
+        this.features.uses(i.method) && (!i.adults || this.auth.adult()) && (!i.server || this.admin.on()),
+    ),
+  );
+  /** Things that wait for whoever runs the server. */
+  protected readonly waiting = this.admin.waiting;
+  protected readonly waitingText = computed(() =>
+    tr('admin.waitingText', { count: plural(this.waiting(), 'admin.thingCount') }),
   );
   /** One of its screens is open. */
   protected readonly mine = computed(() => this.entries().some((i) => i.path === this.current()));

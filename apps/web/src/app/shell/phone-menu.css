@@ -73,6 +73,7 @@
   text-overflow: ellipsis;
 }
 .rest {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -172,4 +173,24 @@ h3 {
 }
 .bell:focus-visible {
   outline-offset: 2px;
+}
+/* What waits for whoever runs the server, in navy outside the pillars. */
+.rest .dot {
+  top: 4px;
+  left: auto;
+  right: 4px;
+}
+.waiting {
+  background: var(--action);
+}
+.list .waiting {
+  min-width: 22px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: var(--round);
+  color: #fff;
+  font-size: var(--type-s);
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
 }

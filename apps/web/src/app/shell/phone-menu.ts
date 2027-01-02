@@ -18,8 +18,18 @@ import { Auth } from '../core/auth';
 import { Features } from '../core/features';
 import { tr } from '../core/i18n';
 import { type DueReminder } from '../core/reminders';
+import { ServerAdmin } from '../core/server-admin';
 import { Dialog, Glass, Icon, type IconName, plural } from '../ui';
-import { APP_SETTINGS, CREST, currentOf, HOUSEHOLD, type NavGroup, type NavItem, type Pillar } from './nav';
+import {
+  ADMIN,
+  APP_SETTINGS,
+  CREST,
+  currentOf,
+  HOUSEHOLD,
+  type NavGroup,
+  type NavItem,
+  type Pillar,
+} from './nav';
 import { shownViews } from './path';
 import { Phone } from './phone';
 import { ScreenViews } from './screen-views';
@@ -70,10 +80,13 @@ interface Place {
         class="rest"
         uiGlass="light"
         aria-haspopup="dialog"
-        [attr.aria-label]="'shell.more' | transloco"
+        [attr.aria-label]="moreText()"
         (click)="phone.sheet.set('rest')"
       >
         <ui-icon name="menu" [size]="24" />
+        @if (admin.waiting()) {
+          <span class="dot waiting" aria-hidden="true">{{ admin.waiting() }}</span>
+        }
       </button>
     </nav>
 
@@ -89,8 +102,14 @@ interface Place {
               [routerLink]="i.path"
               [attr.aria-current]="i.path === current() ? 'page' : null"
               (click)="close()"
-              ><ui-icon [name]="i.icon" />{{ i.label }}</a
-            >
+              ><ui-icon [name]="i.icon" />{{ i.label }}
+              @if (i.server && admin.waiting()) {
+                <span class="waiting" data-testid="admin-waiting"
+                  ><span aria-hidden="true">{{ admin.waiting() }}</span
+                  ><span class="visually-hidden">{{ waitingText() }}</span></span
+                >
+              }
+            </a>
           }
           @if (features.uses(crest.method)) {
             <a
@@ -170,6 +189,16 @@ export class PhoneMenu {
   protected readonly phone = inject(Phone);
   protected readonly features = inject(Features);
   protected readonly crest = CREST;
+  protected readonly admin = inject(ServerAdmin);
+  protected readonly waitingText = computed(() =>
+    tr('admin.waitingText', { count: plural(this.admin.waiting(), 'admin.thingCount') }),
+  );
+  /** The round button says what waits inside it. */
+  protected readonly moreText = computed(() =>
+    this.admin.waiting()
+      ? tr('admin.moreWaiting', { count: plural(this.admin.waiting(), 'admin.thingCount') })
+      : tr('shell.more'),
+  );
   private readonly router = inject(Router);
 
   private readonly pillars = computed(() => this.groups().filter((g) => g.pillar));
@@ -185,6 +214,7 @@ export class PhoneMenu {
       .filter((i) => i.path !== DASHBOARD),
     HOUSEHOLD,
     APP_SETTINGS,
+    ...(this.admin.on() ? [ADMIN] : []),
   ]);
   private readonly live = inject(ScreenViews).views;
   /** Views of a screen under its entry, but the first, which is the entry itself. */

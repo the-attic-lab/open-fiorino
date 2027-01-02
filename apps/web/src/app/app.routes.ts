@@ -2,6 +2,7 @@ import type { Routes } from '@angular/router';
 import { signedIn } from './core/auth';
 import { AGENT_WINDOW, currentAddress, oldLimitsAddress, oldSettingsAddress } from './core/old-address';
 import { tr } from './core/i18n';
+import { runsServer } from './core/server-admin';
 
 export const routes: Routes = [
   {
@@ -212,6 +213,18 @@ export const routes: Routes = [
         path: 'settings/account',
         title: tr('settings.yourAccount'),
         loadComponent: () => import('./features/settings/account.page').then((m) => m.AccountPage),
+      },
+      {
+        path: 'admin',
+        canActivate: [runsServer],
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'system' },
+          {
+            path: 'system',
+            title: tr('admin.system'),
+            loadComponent: () => import('./features/admin/system.page').then((m) => m.SystemPage),
+          },
+        ],
       },
       // The settings of the pillars stood here before they moved to the screens they are about.
       { path: 'settings/savings', pathMatch: 'full', redirectTo: 'savings' },

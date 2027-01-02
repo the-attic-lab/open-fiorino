@@ -22,6 +22,7 @@ import {
   shortMonth,
   weekday,
   dayFormat,
+  fileSize,
 } from './format';
 
 const nb = (s: string) => s.replace(/ /g, ' ');
@@ -81,6 +82,14 @@ describe('quantity', () => {
   it('keeps up to six decimals', () => {
     expect(nb(quantity(1234.1234567))).toBe('1 234,123457');
     expect(quantity(2)).toBe('2');
+  });
+});
+
+describe('fileSize', () => {
+  it('gives kilobytes, then megabytes with one decimal', () => {
+    expect(nb(fileSize(820_400))).toBe('820 kB');
+    expect(nb(fileSize(1_234_567))).toBe('1,2 MB');
+    expect(nb(fileSize(12))).toBe('1 kB');
   });
 });
 

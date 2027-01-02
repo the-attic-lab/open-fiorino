@@ -49,6 +49,17 @@ export function percent(x: number, { sign = false, digits = 1 } = {}): string {
 /** The axis of a public number such as a quote, shown also while amounts are hidden. */
 export const shortQuote = (x: number) => short(x, true);
 /** A number of shares or units: with a public price it gives the amount, so it hides with them. */
+/** The size of a file, `820 kB` or `1,2 MB`, in the units of the language. */
+export function fileSize(bytes: number): string {
+  const mb = bytes >= 1_000_000;
+  return new Intl.NumberFormat(locale(), {
+    style: 'unit',
+    unit: mb ? 'megabyte' : 'kilobyte',
+    maximumFractionDigits: mb ? 1 : 0,
+  })
+    .format(Math.max(1, bytes / (mb ? 1_000_000 : 1_000)))
+    .replace(/\s/g, NBSP);
+}
 export const quantity = (x: number) => (amountsHidden() ? MARK : number(0, 6).format(x));
 
 /**
