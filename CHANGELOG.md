@@ -7,6 +7,9 @@ What changes for people who use OpenFiorino, the newest first. Versions follow [
 ### Home and safety
 
 - **Messages on a page are easier to tell apart:** information, success, warning and error each have a clearer colour, a thin border and their own icon, so a warning no longer looks like a tip.
+### Import
+
+- **The list of mails keeps its search and order** after a reload or in a copied link, as it already kept the status filter.
 
 ## 0.3.0 (2026-12-30)
 

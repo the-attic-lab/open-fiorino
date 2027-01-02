@@ -284,7 +284,7 @@ describe('serverSource', () => {
   });
 
   it('keeps filters, search and order of the main list in the address, and not the page', async () => {
-    const { source, answer, app } = setUp({ address: true });
+    const { source, answer } = setUp({ address: true });
     const router = TestBed.inject(Router);
     await answer([row(1), row(2)], 5);
     source.page.set(2);

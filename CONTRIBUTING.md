@@ -212,6 +212,19 @@ src/i18n          texts
 - A form is always `<form [uiForm]="form" (submitted)="save()">` with `form = new Submit()` and buttons in `<ui-actions>`. Missing fields and server errors show at the field by themselves when its `name` is the same as in the API. Put `required`, `min`, `max` and `step` on the field; a number is `<input uiInput uiNumber>`.
 - Saving: `if (!(await this.form.run(() => this.api.post(…)))) return;`. No `busy` or `error` signals of your own.
 - Choices of a view (filter, range, tab) live in the address through `urlState` (`core/url-state.ts`). Keys in `push` add a history entry, so "back" returns to the previous view; search text only replaces the current one.
+- A table takes its rows from a data source (`core/data-source.ts`), never from reads of its own: `serverSource` for a list read page by page, `localSource` for rows already in the browser. Each list has a file `<name>.source.ts` with the address, the type of a row and the filters; the component only shows it:
+
+  ```ts
+  export const messagesSource = () =>
+    serverSource((query) => getPage<Message>(() => ({ url: 'mail/messages', query: query() })), {
+      order: '-received',
+      pageSize: 20,
+      filters: { status: '' },
+      address: true,
+    });
+  ```
+
+  Write the read inside it, so `npm run lint` still checks its answer. `address: true` keeps search, filters and order of the main list of a screen in the address; `scope` names the one thing a list is about (an account). How the table uses it: [docs/design.md](docs/design.md#tables-and-marks-of-trades).
 - The first load shows `ui-skeleton`; no data shows `ui-empty` with what to do next.
 - Failed data shows `app-failure` in place of what it would fill, never a skeleton or a bare line: `@if (x.value(); as v) {…} @else if (x.error()) { <app-failure [of]="x" /> } @else { <ui-skeleton /> }`. Inside a card of its own use `<app-failure small>`. `get` gives no value after an error, so the rest of the screen still draws; data already shown stays when a later read fails (`latest`).
 - On a line chart, trades are bars below the line and a second line (the market) appears on demand.

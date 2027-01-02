@@ -205,6 +205,8 @@ A screen whose main point is one amount opens with `ui-big-number` (`ui/big-numb
 
 ## Tables and marks of trades
 
+- A table shows a data source (`core/data-source.ts`, see [CONTRIBUTING.md](../CONTRIBUTING.md#frontend-appsweb-angular)) and nothing else: `source.rows()` in the body (`track` by id), `[uiSort]="source.sort"` on the headings, `ui-filter-bar` with `[(text)]="source.text"`, `[active]="source.active()"` and `(cleared)="source.clear()"`, `ui-pagination` with `[(page)]="source.page"`, `app-failure [of]="source"`, `ui-skeleton` while `source.total()` is undefined, and `ui-empty` for `source.blank()` (nothing saved yet) apart from nothing found.
+- The source keeps what is shown: a reload after a change (`source.reload()`) leaves the page, order, filters and rows on screen and redraws only changed rows; a new filter, search, order or scope starts from the first page; when the shown page is gone after a removal the last one comes, without an empty table between; another scope starts empty. `filterKey()` changes with a filter, search or scope only, so a table knows when to untick rows.
 - Every table of equal rows sorts by its headings: `Sort` and `th[uiSort]` in `ui/sort.ts`. Lists read page by page send the order to the server, so the whole list is sorted. Tables with a fixed order (form fields, a plan, a preview of a file) do not sort.
 - Purchases are indigo and stand on the line, sales are amber and hang from it (`--buy`, `--sell`); green and red mean only gain and loss. The shape says the same as the colour.
 - A table whose amounts add up ends with a row "Razem" (`tfoot`): sums of the whole filtered list, also of pages not shown, in one currency. Prices, percentages and shares of different securities are not added.
