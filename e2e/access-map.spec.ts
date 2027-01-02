@@ -1,6 +1,6 @@
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
 import { ROUTES, type RouteAccess, type Table, TOOLS } from '../apps/api/src/testing/access-map';
-import { apiToken, joinHousehold, mcp, signUp, sql } from './helpers';
+import { ADMIN, apiToken, joinHousehold, mcp, signUp, sql } from './helpers';
 import { seedHome } from './home';
 
 /** Every route and MCP tool of `access-map.ts`, sent the way an attacker would. */
@@ -49,6 +49,27 @@ test('the session cookie does not open MCP and a token does not open the screens
   await agent.dispose();
 });
 
+test('the routes of the server open only to its administrator, and never to an MCP token', async ({
+  playwright,
+  baseURL,
+}) => {
+  const admin = await playwright.request.newContext({ baseURL });
+  const signedIn = await admin.post('/api/auth/login', { data: ADMIN });
+  expect(signedIn.ok(), await signedIn.text()).toBe(true);
+  const agent = await playwright.request.newContext({
+    baseURL,
+    extraHTTPHeaders: { Authorization: `Bearer ${await apiToken(admin)}` },
+  });
+  const routes = ROUTE_LIST.filter((x) => x.access.roles === 'server');
+  expect(routes.length).toBeGreaterThan(0);
+  for (const r of routes) {
+    expect((await send(admin, r.method, url(r.path, r.access))).status(), r.key).toBe(200);
+    expect((await send(agent, r.method, url(r.path, r.access))).status(), r.key).toBe(401);
+  }
+  await admin.dispose();
+  await agent.dispose();
+});
+
 async function member(page: Page, householdId: number, role: 'importer' | 'viewer' | 'child') {
   await signUp(page);
   await joinHousehold(page, householdId, role);
@@ -69,6 +90,8 @@ test('the route guard keeps each role to what the map allows', async ({ browser 
     if (r.access.roles === 'importers') refused.push(viewer, child);
     if (r.access.roles === 'owner') refused.push(importer, viewer, child);
     if (r.access.roles === 'adults') refused.push(child);
+    // The owner of a home does not run the server: the first account of the server (ADMIN) does.
+    if (r.access.roles === 'server') refused.push(owner, importer, viewer, child);
     for (const p of refused) expect((await send(p.request, r.method, path)).status(), r.key).toBe(403);
   }
 });

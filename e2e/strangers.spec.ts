@@ -7,7 +7,7 @@ import {
   type Table,
   TOOLS,
 } from '../apps/api/src/testing/access-map';
-import { apiToken, joinHousehold, mbankFile, mcp, signUp, sql, xtbFile } from './helpers';
+import { ADMIN, apiToken, joinHousehold, mbankFile, mcp, signUp, sql, xtbFile } from './helpers';
 import { call, type Ids, seedHome } from './home';
 
 /** Two homes on one server that know nothing of each other: nothing of one is in any answer to the other. */
@@ -111,6 +111,33 @@ test('no answer to a stranger holds anything of another home', async ({ browser,
     for (const [url, text] of answers) expect.soft(text, url).not.toMatch(SECRET);
   }
   for (const p of [early, late, ola.page]) await p.close();
+});
+
+test('the administrator of the server sees nothing of another home, and opens none of its data', async ({
+  browser,
+  playwright,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  const ola = await marked(browser);
+  const { email } = await call<{ email: string }>(ola.page.request, 'GET', '/api/auth/me');
+  // The first account of the server runs it, in a home of its own.
+  const admin = await playwright.request.newContext({ baseURL });
+  expect((await admin.post('/api/auth/login', { data: ADMIN })).ok()).toBe(true);
+  expect((await call<{ serverAdmin: boolean }>(admin, 'GET', '/api/auth/me')).serverAdmin).toBe(true);
+  for (const url of ['/api/admin', '/api/admin/system', '/api/admin/leaving']) {
+    const text = await call<unknown>(admin, 'GET', url).then((a) => JSON.stringify(a));
+    expect.soft(text, url).not.toMatch(SECRET);
+    expect.soft(text, url).not.toContain(email);
+  }
+  for (const [route, access] of Object.entries(ROUTES)) {
+    if (!route.startsWith('GET ') || access.login !== 'session' || !access.ids) continue;
+    const r = await admin.get(path(route, access, ola.ids) + (access.query ? `?${access.query}` : ''));
+    expect.soft([403, 404], `${route}: ${r.status()}`).toContain(r.status());
+  }
+  for (const [url, text] of await reads(admin, ola.ids)) expect.soft(text, url).not.toMatch(SECRET);
+  await admin.dispose();
+  await ola.page.close();
 });
 
 test('a person who moves in with their data shows nothing of it to the new home', async ({

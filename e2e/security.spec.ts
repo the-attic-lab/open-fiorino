@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { FakeImap } from '../apps/api/src/testing/imap-server';
 import { writeMail } from '../apps/api/src/testing/mail';
 import {
+  ADMIN,
   apiToken,
   inYears,
   joinHousehold,
@@ -109,6 +110,34 @@ test('one household cannot see or change the people and levels of another', asyn
   const level = { kind: 'bank', id: account, userId: me.id, level: 'hidden' };
   expect((await r.put('/api/household/visibility', { data: level })).status()).toBe(404);
   expect((await (await a.request.get('/api/auth/me')).json()).role).toBe('owner');
+  await a.close();
+  await b.close();
+});
+
+test('the page of the server opens to whoever runs it and tells nothing of the people', async ({
+  browser,
+  playwright,
+  baseURL,
+}) => {
+  const [a, b] = await Promise.all([browser.newPage(), browser.newPage()]);
+  const { email } = await signUp(a);
+  await signUp(b);
+  await joinHousehold(b, (await (await a.request.get('/api/auth/me')).json()).householdId, 'viewer');
+  const routes = ['/api/admin', '/api/admin/system', '/api/admin/leaving'];
+  for (const p of [a, b])
+    for (const url of routes) {
+      const r = await p.request.get(url);
+      expect(r.status(), url).toBe(403);
+      expect((await r.json()).code).toBe('common.serverAdminsOnly');
+    }
+  const admin = await playwright.request.newContext({ baseURL });
+  await admin.post('/api/auth/login', { data: ADMIN });
+  for (const url of routes) {
+    const r = await admin.get(url);
+    expect(r.status(), url).toBe(200);
+    expect(await r.text()).not.toMatch(new RegExp(`${email}|@example\\.com|"(name|email|household)"`));
+  }
+  await admin.dispose();
   await a.close();
   await b.close();
 });

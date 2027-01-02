@@ -12,7 +12,7 @@ WHERE id = (SELECT id FROM users WHERE disabled_at IS NULL AND role <> 'child' O
 -- made at the same moment be the first; the others wait and see it.
 CREATE FUNCTION first_account_runs_server() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  PERFORM pg_advisory_xact_lock(4402);
+  PERFORM pg_advisory_xact_lock(4403);
   IF NOT EXISTS (SELECT 1 FROM users) THEN
     NEW.server_admin := NEW.role <> 'child';
   END IF;

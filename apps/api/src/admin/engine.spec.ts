@@ -33,6 +33,11 @@ describe('copies of the database on the page', () => {
     expect(c.failed).toEqual(fail('2027-01-02T03:00:00Z'));
     expect(c.warning).toBe(false);
   });
+  it('take a copy in the same second as a failure as the later one', () => {
+    expect(copiesOf(14, null, [at('2027-01-02T03:00:00Z')], fail('2027-01-02T03:00:00.700Z')).warning).toBe(
+      false,
+    );
+  });
   it('say why there is no place', () => {
     expect(copiesOf(14, 'locked', [], null)).toMatchObject({ none: 'locked', newest: null, warning: false });
   });

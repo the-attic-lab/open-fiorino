@@ -6,7 +6,7 @@ import { note } from './journal.js';
  * the same moment cannot both take the last one away. The same lock as the first account takes.
  */
 export async function lockRunners(q: Queryable): Promise<number[]> {
-  await q.query('SELECT pg_advisory_xact_lock(4402)');
+  await q.query('SELECT pg_advisory_xact_lock(4403)');
   const rows = await q.query<{ id: number }>(
     'SELECT id FROM users WHERE server_admin AND disabled_at IS NULL ORDER BY id',
   );

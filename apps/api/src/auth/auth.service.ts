@@ -528,9 +528,10 @@ export class AuthService {
       const next = onLeave(members, user.id, successor);
       if ('error' in next)
         throw new BadRequestException({ message: next.error, fields: { successor: next.error } });
-      if ('owner' in next) await q.query(`UPDATE users SET role = 'owner' WHERE id = $1`, [next.owner]);
+      // Before a child takes over the home: as the window of removal said, a child does not get the mark.
       const runs = await this.serverAfter(q, user);
       if (runs.after === 'home') await markRunner(q, runs.heir, true, user.id);
+      if ('owner' in next) await q.query(`UPDATE users SET role = 'owner' WHERE id = $1`, [next.owner]);
       // A category only they knew of goes too, unless something of the others uses it.
       await q.query(
         `DELETE FROM categories c WHERE c.user_id = $1

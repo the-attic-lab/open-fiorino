@@ -29,7 +29,9 @@ export function copiesOf(
   const newest = top
     ? { at: top.at.toISOString(), size: top.size, reason: top.reason, version: top.version }
     : null;
-  const warning = !!failed && (!top || new Date(failed.at).getTime() > top.at.getTime());
+  // Names of copies hold whole seconds, so a copy in the same second as a failure counts as the later one.
+  const second = (t: number) => Math.floor(t / 1000);
+  const warning = !!failed && (!top || second(new Date(failed.at).getTime()) > second(top.at.getTime()));
   return { kept, none, newest, failed, warning };
 }
 
