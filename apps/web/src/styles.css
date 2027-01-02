@@ -64,6 +64,19 @@
   --err-soft: #fde7e4;
   --info: #006aa5;
   --info-soft: #e3f1fb;
+  /* Messages on the page, later toasts too: background, thin border and icon of each kind (docs/design.md). */
+  --message-info: #dcebfb;
+  --message-info-line: #93bce8;
+  --message-info-icon: #00639b;
+  --message-success: #d8f0e0;
+  --message-success-line: #8cca9f;
+  --message-success-icon: #1a6e40;
+  --message-warning: #fde8b4;
+  --message-warning-line: #e0ad3c;
+  --message-warning-icon: #835700;
+  --message-error: #fcdcdb;
+  --message-error-line: #ea9896;
+  --message-error-icon: #b01b25;
   --person-0: #1f53b8;
   --person-1: #b8196f;
   --person-2: #00788a;

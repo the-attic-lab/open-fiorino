@@ -157,6 +157,8 @@ A screen whose main point is one amount opens with `ui-big-number` (`ui/big-numb
 - A new screen takes the focus to its title; a filter, a view or a month leaves it where it is.
 - When the item with the focus is removed, `core/focus.ts` moves it to the next item, then the one before, then the title of the card. A list that is not `ul`, `ol` or `tbody` gets `data-list`.
 - `ui-notice` says a message through one shared region (`ui/announcer.ts`), so it needs no role. Errors interrupt.
+- A message has four kinds, each with its own background, a thin border of a darker tone and its own icon: information (blue, "i"), success (green, a tick), warning (amber, a triangle), error (red, a cross). Words say the kind too, never the colour alone.
+- Their colours are the tokens `--message-<kind>`, `--message-<kind>-line` and `--message-<kind>-icon`, meant for toasts too. Text stays `--text`; text, links and the button keep 4.5:1 and icons 3:1 on a card and on the page (`e2e/notice-look.spec.ts`). No screen sets colours of a message of its own (`npm run lint`).
 - Screens hold with text twice as large. A button with a long name gets `class="wraps"`.
 
 ## Words around a title and a field

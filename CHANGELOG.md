@@ -4,6 +4,10 @@ What changes for people who use OpenFiorino, the newest first. Versions follow [
 
 ## Unreleased
 
+### Home and safety
+
+- **Messages on a page are easier to tell apart:** information, success, warning and error each have a clearer colour, a thin border and their own icon, so a warning no longer looks like a tip.
+
 ## 0.3.0 (2026-12-30)
 
 ### Saving

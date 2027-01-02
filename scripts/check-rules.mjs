@@ -45,6 +45,11 @@ const RULES = [
     say: 'a colour is a variable from styles.css (docs/design.md)',
   },
   {
+    pattern: /--message-|--mark\b|<ui-notice[^>]*\[?style/,
+    where: /^apps\/web\/src\/app\/(features|shell)\//,
+    say: 'a message takes its colours from ui-notice and its kind (docs/design.md)',
+  },
+  {
     pattern: /<svg|\p{Extended_Pictographic}/u,
     where: /^apps\/web\/src\/app\/(?!ui\/)/,
     say: 'icons and pictures are drawn by hand in ui/drawing: ui-icon, ui-scene, ui-picture',
@@ -80,6 +85,16 @@ const found = files.flatMap((file) => {
     ),
   );
 });
+
+// A rule of one line cannot see a selector and its colour on the next lines.
+const paints = /ui-notice[^{};]*\{[^}]*?\b(color|background|border)[\w-]*\s*:/g;
+for (const file of files.filter((f) => /^apps\/web\/src\/app\/(features|shell)\//.test(f))) {
+  const text = readFileSync(file, 'utf8');
+  for (const m of text.matchAll(paints))
+    found.push(
+      `${file}:${text.slice(0, m.index).split('\n').length}: a message takes its colours from ui-notice and its kind (docs/design.md)`,
+    );
+}
 
 // Recordings of the changelog stay in the history of the repository for ever, so they are small.
 for (const name of readdirSync('docs/changes')) {

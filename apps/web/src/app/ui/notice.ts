@@ -36,23 +36,28 @@ import { Icon, type IconName } from './icon';
       align-items: baseline;
       gap: 12px;
       padding: 12px 14px;
+      border: 1px solid var(--message-info-line);
       border-radius: var(--radius-s);
-      background: var(--info-soft);
+      background: var(--message-info);
+      color: var(--text);
       font-size: var(--type-m);
       line-height: 1.45;
-      --mark: var(--info);
+      --mark: var(--message-info-icon);
     }
     :host(.success) {
-      background: var(--ok-soft);
-      --mark: var(--ok);
+      border-color: var(--message-success-line);
+      background: var(--message-success);
+      --mark: var(--message-success-icon);
     }
     :host(.warning) {
-      background: var(--warn-soft);
-      --mark: var(--warn);
+      border-color: var(--message-warning-line);
+      background: var(--message-warning);
+      --mark: var(--message-warning-icon);
     }
     :host(.error) {
-      background: var(--err-soft);
-      --mark: var(--err);
+      border-color: var(--message-error-line);
+      background: var(--message-error);
+      --mark: var(--message-error-icon);
     }
     /* An empty character gives the icon the baseline of the first line, also beside a button. */
     .mark {
@@ -95,8 +100,5 @@ export class Notice {
       if (now) announcer.say(now);
     });
   }
-  protected readonly icon = computed<IconName>(
-    () =>
-      ({ info: 'info', success: 'success', warning: 'warning', error: 'warning' })[this.kind()] as IconName,
-  );
+  protected readonly icon = computed<IconName>(() => this.kind());
 }

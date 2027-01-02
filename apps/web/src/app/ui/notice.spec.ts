@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Announcer } from './announcer';
+import { iconPath } from './drawing/icon-path';
 import { Notice } from './notice';
 
 @Component({
@@ -14,7 +15,7 @@ import { Notice } from './notice';
 })
 class Host {
   readonly shown = signal(false);
-  readonly kind = signal<'success' | 'error'>('success');
+  readonly kind = signal<'info' | 'success' | 'warning' | 'error'>('success');
   readonly text = signal('Zapisane.');
 }
 
@@ -69,5 +70,20 @@ describe('a notice and screen readers', () => {
     await settle(f);
     expect(region()).toBe('');
     expect((f.nativeElement.querySelector('ui-notice') as HTMLElement).getAttribute('role')).toBe('alert');
+  });
+});
+
+describe('the kinds of a notice', () => {
+  it('each wears its own icon, so colour is never the only sign', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.shown.set(true);
+    const drawn = (['info', 'success', 'warning', 'error'] as const).map((kind) => {
+      f.componentInstance.kind.set(kind);
+      f.detectChanges();
+      const notice = f.nativeElement.querySelector('ui-notice') as HTMLElement;
+      expect(notice.classList).toContain(kind);
+      return notice.querySelector('.mark path')!.getAttribute('d');
+    });
+    expect(drawn).toEqual([iconPath('info'), iconPath('success'), iconPath('warning'), iconPath('error')]);
   });
 });
