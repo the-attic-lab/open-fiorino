@@ -8,6 +8,7 @@ Ideas, bug reports and changes are welcome, in English or Polish.
 
 - **A bug:** open an issue with what you did, what you saw, what you expected, and the version (`docker compose exec app openfiorino version`, or `git log -1 --format=%h` in the code).
 - **An idea:** open an issue before you write code, so nobody works for nothing.
+- **A proposed solution, if you have one:** put it in the same issue, best with the code or a link to your branch. A small fix may come as a pull request right away, without an issue. It is not required: a report alone helps too.
 - **A security problem:** never in a public issue; see [SECURITY.md](SECURITY.md).
 - **A file that does not import:** describe the headers and make up a few rows in the same layout.
 - **Never attach a real statement, a screenshot with real amounts, an account number or a log with e-mail addresses.** Issues are public and stay in copies.

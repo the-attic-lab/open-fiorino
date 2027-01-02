@@ -36,3 +36,14 @@ body:
       label: Log
       description: 'Lines from the time it happened: `docker compose logs --tail 100 app`. Remove addresses, names and amounts first.'
       render: text
+  - type: textarea
+    id: fix
+    attributes:
+      label: Proposed fix
+      description: 'If you have one: the cause, the code or a link to your branch. A report without it is as welcome.'
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I would like to send the fix
