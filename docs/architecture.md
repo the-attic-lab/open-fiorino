@@ -18,6 +18,7 @@ One Node process serves the API, the MCP server and the files of the app. Migrat
 | `badges` | the crest of five rules, moments and streaks: the catalogue, the conditions, what was earned, and what an invitation shows ([badges.md](badges.md)) |
 | `auth` | accounts, sessions and the list of devices, two-step sign-in (`totp.ts`), MCP tokens, the guard of all routes; change of password and address, removal of an account |
 | `account` | download of the data a person sees in full, as JSON |
+| `admin` | the page of the administrator of the server: what it runs with and its copies of the database, for an account with the mark only ([administration.md](administration.md#the-page-administracja)) |
 | `common` | checking of data (`zod.ts`), shared lists (`list.ts`), the access rule (`access.ts`), safe log lines (`log.ts`) |
 | `i18n` | texts the server sends to people (`pl.json`, `en.json`, `texts.ts`), in the language of each request: the saved choice, else the one the web app sends (`X-Language`), else Polish; agents and background work use the language last used instead of the one sent ([CONTRIBUTING.md](../CONTRIBUTING.md#texts)) |
 | `imports` | reading of sheets (`sheets.ts`), files of brokers through `integrations/` ([integrations.md](integrations.md)), preview, saving without duplicates |
@@ -92,6 +93,7 @@ In code:
 - The guard of routes checks the role: GET is for everyone, changes are for `owner`. Uploads and downloads have `@Roles(...IMPORTERS)`, personal routes `@Roles(...EVERYONE)`.
 - Services check it too: every method that changes household data has `@Writes()` or, for uploads and own settings, `@Imports()`, so a route and an MCP tool get the same 403. Only an administrator gets writing tools in MCP, whatever the token.
 - Only adults get the table of who sees which account (`ADULTS`, `requireAdult`).
+- The administrator of the server (`users.server_admin`) is a mark, not a role: routes with `@ServerAdmins()` need it and a session, and it gives nothing in a home.
 - An MCP token acts as its owner. A read-only token acts as a `viewer` (a child stays a child, `lookOnly`), so no service lets it write.
 - Someone whose access was withdrawn (`users.disabled_at`) cannot sign in, and their sessions and tokens are gone.
 - "Whose money" (`sessions.whose`) narrows `Scope.ids`, `home` and `own` to one person's accounts or the shared ones; a single account (`level`, `need`) works as before. Changes, and whatever must cover everything (export, rules, PIT-38, menu counters), take `Scope.whole`.

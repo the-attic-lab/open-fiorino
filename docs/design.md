@@ -104,7 +104,7 @@ All navigation is on the left, under the band (`shell/shell.ts`): the dashboard 
 - Exactly one entry is marked as open: the view on a tree, else the entry.
 - A folded pillar shows how many reminders wait in it; unfolded, the number stands at its entry; own reminders stand at the dashboard. It counts reminders not done yet, in the accent of the pillar, and falls only when one is done.
 - The number is a button of its own ("Pokaż 2 przypomnienia" for a screen reader, 44 px high to a finger): it opens the window "Przypomnienia" (`features/dashboard/reminders-window.ts`) and leaves the pillar folded. With icons only it stands on the corner of the icon, reaching out of the entry so the entry keeps room to be hit. Closing the window gives the focus back to the number, or to its entry once the number is gone.
-- The person (`shell/person-menu.ts`) opens upwards: the account, Domownicy, Odznaki, the settings of the app and signing out. "Co pokazuje zaproszenie" opens from Domownicy, for adults.
+- The person (`shell/person-menu.ts`) opens upwards: the account, Domownicy, Odznaki, the settings of the app, "Administracja" for an administrator of the server only, and signing out. While something waits for that administrator, such as a failed copy of the database, the entry has a count, and so has the person while the menu is closed. "Co pokazuje zaproszenie" opens from Domownicy, for adults.
 - Only the entries scroll. At 1280 x 800 with a mouse Saving and Debts fit; the open entry of Investing is always brought into sight.
 
 ## The menu of a phone

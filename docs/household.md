@@ -46,6 +46,12 @@ There is no invitation to the app. Everyone installs OpenFiorino for themselves;
 - A home always has an administrator with access: the last one cannot lose the role or the access.
 - The only administrator who removes their account names who takes over the home, among people with access.
 
+### The administrator of the home and of the server
+
+- The role "Administrator" belongs to one home. Running the server is a separate mark on an account ([administration.md](administration.md#the-page-administracja)): a home administrator invited later does not get it, and the mark gives no right in any home.
+- A server administrator with any role in the home keeps that role's rights only: a viewer still only looks.
+- Withdrawing access from the only server administrator with access, or making them a child, is refused with the reason; the mark goes first with `openfiorino admin <e-mail>` to someone else.
+
 ## Who sees which account
 
 - Only adults see the table. It shows accounts visible to the viewer and everyone's level: full, balance only, hidden.

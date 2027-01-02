@@ -9,14 +9,14 @@ What the app promises is in [SECURITY.md](../SECURITY.md). This is how it is che
 | Field | Meaning |
 |---|---|
 | `login` | `public` (no sign-in), `session` (cookie), `token` (MCP token) |
-| `roles` | `default` (everyone reads, the administrator changes), `importers` (uploads, downloads, own privacy and tax settings), `everyone` (personal matters), `owner`, `adults` |
+| `roles` | `default` (everyone reads, the administrator changes), `importers` (uploads, downloads, own privacy and tax settings), `everyone` (personal matters), `owner`, `adults`, `server` (only the administrator of the server, whatever the role in the home; `@ServerAdmins()`) |
 | `data` | `none`, `self` (the person's), `household`, `accounts` (by the level from `Access`), `app` (shared by the server) |
 | `confirm` | the route asks to confirm it is the person: `always` or `sometimes` |
 | `ids` | the table of every id in the path or in the arguments of a tool |
 | `query`, `body`, `args` | a correct request, so that a refusal comes from access and not from the schema |
 
 - `access-map.spec.ts` reads routes from the decorators of controllers and tools from the MCP server. It fails when a route or a tool is missing from the map, when the map describes something that is not there, or when the decorators say something else.
-- `e2e/access-map.spec.ts` calls every route: without signing in (401), with an MCP token instead of a cookie and the other way round (401), as a role without the right (403), and with ids of another home (403 or 404, and the other row stays). MCP tools get foreign ids and give no foreign data back.
+- `e2e/access-map.spec.ts` calls every route: without signing in (401), with an MCP token instead of a cookie and the other way round (401), as a role without the right (403), and with ids of another home (403 or 404, and the other row stays). A route of `server` refuses every role without the mark, also the administrator of a home, and the MCP token of an administrator of the server. MCP tools get foreign ids and give no foreign data back.
 - `SENT_IDS` in the map names the table of every id in a query or body. `access-map.spec.ts` finds those ids in the schemas and fails when one is missing.
 - A new route, tool or id needs an entry in the map. Without it `npm test` fails.
 

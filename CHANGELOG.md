@@ -10,6 +10,9 @@ What changes for people who use OpenFiorino, the newest first. Versions follow [
 ### Import
 
 - **The list of mails keeps its search and order** after a reload or in a copied link, as it already kept the status filter.
+### For whoever runs it
+
+- **See what your server runs with on the page "Administration"**, in the menu of the person: the version, the address, the ways of signing in, prices, outside data, mail and the copies of the database, with a warning while the last copy failed. Only the first account of the server has it, apart from its role in the home; give it to someone else with `openfiorino admin <e-mail>`. On a server from before, the oldest adult account with access gets it.
 
 ## 0.3.0 (2026-12-30)
 

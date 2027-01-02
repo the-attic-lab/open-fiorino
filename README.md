@@ -151,7 +151,7 @@ You need a computer or NAS with [Docker](https://docs.docker.com/get-started/get
    docker compose up -d
    ```
 
-5. Open <http://localhost:4400> and create an account. It becomes the administrator and closes sign-up, so nobody else can join without you.
+5. Open <http://localhost:4400> and create an account. It becomes the administrator of your home and of the server, and closes sign-up, so nobody else can join without you. "Administracja" in the menu of the person shows what the server runs with; an administrator of a home you invite later does not see it.
 6. Name your home, pick what to start with and upload the first file. Every step can be skipped.
 
 You invite your household with a link from the Household screen. Just looking? Upload [a file with invented trades](https://github.com/the-attic-lab/open-fiorino/raw/main/integrations/xtb/examples/cash.xlsx) on the Import screen.
@@ -273,7 +273,7 @@ Before the first `npm run check` get the browser for tests: `npx playwright inst
 | [docs/retirement-accounts.md](docs/retirement-accounts.md) | IKE, IKZE, PPK and OKI |
 | [docs/taxes.md](docs/taxes.md) | PIT-38 |
 | [docs/household.md](docs/household.md) | invitations, roles, who sees what, hidden purchases |
-| [docs/administration.md](docs/administration.md) | the `openfiorino` command: accounts, access given back, backup and restore |
+| [docs/administration.md](docs/administration.md) | the administrator of the server: the page "Administracja" and the `openfiorino` command (accounts, access given back, backup and restore) |
 | [docs/tailscale.md](docs/tailscale.md) | the app at a private HTTPS address of Tailscale, also outside home |
 | [docs/sign-in.md](docs/sign-in.md) | two-step sign-in and devices |
 | [docs/search.md](docs/search.md) | search across the app |

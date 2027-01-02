@@ -1,5 +1,23 @@
 # Administration of the server
 
+Two administrators are not the same:
+
+- The **administrator of a home** (role `owner`) runs the data of one home: invitations, roles, access ([household.md](household.md)).
+- The **administrator of the server** runs the installation: the page "Administracja" in the app and the `openfiorino` command. It is a mark on an account, apart from the role in its home, and gives no right in any home.
+
+## The page "Administracja"
+
+- The first account of an empty server gets the mark, however it was made: a password, a passkey, a provider or `openfiorino add-account`. A server that had accounts before the mark came gives it to the oldest account with access that is not a child.
+- Others get or lose it only by `openfiorino admin <e-mail> [--remove]`. It never passes to another home by itself, and a child never has it.
+- The entry follows "Ustawienia aplikacji" in the menu of the person, on a phone and in the search, only for an administrator of the server, whatever the role in the home. Anyone else who opens `/admin` lands on "Ustawienia aplikacji", and its routes answer 403; an MCP token never reaches them.
+- "Ustawienia systemowe" (`/admin/system`) shows what the server runs with: the version and commit, the public address, the ways of signing in, the source of prices, outside data, the check of mailboxes and the copies of the database. A secret shows only as set or not set.
+- The newest copy of the database and the last failed one are shown. A daily copy that failed after the newest good one is a warning at the top of the page and a count by the entry in the menu, also after a restart, until a copy works (`server_facts`, row `backup_failed`).
+- The page shows nothing of any home: no names, e-mails, counts, amounts or files.
+- When the only administrator of the server with access removes their account, the mark goes to the oldest adult with access in the same home; without one the window of removal says so beforehand, and the mark is given again with `openfiorino admin`. The only one with access cannot have the access withdrawn in the home or become a child, and cannot move to another home as a child.
+- Giving and taking the mark is in the log like other changes of access (`docker compose logs app | grep Access`).
+
+## The command
+
 The app has a command for whoever runs the server. It needs no mail and no outside service, and it works beside the running app:
 
 ```bash
@@ -11,7 +29,8 @@ From the code: `npm run -s openfiorino -- accounts`, after `npm run build`.
 
 | Command | What it does |
 |---|---|
-| `openfiorino accounts` | lists accounts: id, e-mail, name, home, role, ways to sign in ("cut off" when all of them are switched off), two-step sign-in, withdrawn access, last use of a session; `--json` for scripts |
+| `openfiorino accounts` | lists accounts: id, e-mail, name, home, role, ways to sign in ("cut off" when all of them are switched off), two-step sign-in, withdrawn access, last use of a session, administrator of the server; `--json` for scripts |
+| `openfiorino admin <e-mail> [--remove]` | makes the person an administrator of the server, or with `--remove` no longer one; not a child |
 | `openfiorino link <e-mail>` | prints a one-time link with which the person sets a new password, adds a passkey or connects an account of the provider |
 | `openfiorino add-account <e-mail> --name <name>` | makes an account with a home of its own, whatever `SIGNUP` says, and prints its first link |
 | `openfiorino backup` | writes a copy of the whole database to standard output |
@@ -142,4 +161,4 @@ When the new version has worked for a while, the old containers and volume may g
 
 ## In the code
 
-Commands are in `apps/api/src/cli`. A new one is a `Command` (its name, values, options, help and `run`) added to the list in `main.ts`. `CliModule` holds only the database and accounts, so nothing fetches prices or reads mail while a command runs. What it does to an account belongs to `auth/administration.ts`, which no route uses.
+Commands are in `apps/api/src/cli`. A new one is a `Command` (its name, values, options, help and `run`) added to the list in `main.ts`. `CliModule` holds only the database and accounts, so nothing fetches prices or reads mail while a command runs. What it does to an account belongs to `auth/administration.ts`, which no route uses. The page is `apps/api/src/admin` (routes with `@ServerAdmins()` from `common/access.ts`) and `apps/web/src/app/features/admin`.

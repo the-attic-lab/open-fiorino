@@ -18,6 +18,7 @@ One English word for one thing, in every file with texts: the web app (`apps/web
 | Polish | English | Not |
 |---|---|---|
 | administrator domu | household admin | owner, manager |
+| administrator serwera, Administracja | server admin, Administration | system administrator, root |
 | aktywa | assets | holdings |
 | alert cenowy | price alert | |
 | aneks | annex | |

@@ -100,6 +100,11 @@ Choices that could have gone another way, and where to change them. Rules descri
 | The TOTP key is not encrypted, so that two-step sign-in works without `OPENFIORINO_SECRET_KEY` | `auth.service.ts` |
 | The JSON export is a copy to look at; reading it back is not planned | `account/` |
 | No invitations to the app and no public profile: everyone installs OpenFiorino for themselves, `SIGNUP=open` lets an independent person in for that time | `auth/auth.service.ts` |
+| The administrator of the server is a mark on an account, not a role: homes on one server may be strangers, and a home administrator invited later must not run the server | `users.server_admin`, `common/access.ts` |
+| The first account of an empty server gets the mark, whichever way it was made; an older server gives it to its oldest adult with access, not to every home administrator | migration `202701021300_server_admin.sql` |
+| Others get or lose the mark only by `openfiorino admin`: a screen for it would have to list strangers | `cli/accounts.ts` |
+| The mark passes by itself only within the home, to its oldest adult with access, when the only one removes their account | `household/engine.ts` |
+| "Administracja" is a page of its own, not a part of "Ustawienia aplikacji"; a subpage not built yet does not show | `features/admin` |
 
 ## AI agent, mail and the rest
 
